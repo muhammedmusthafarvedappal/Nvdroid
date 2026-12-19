@@ -519,7 +519,11 @@ def get_settings():
 			values["voice"] = getattr(synth, "voice", "")
 			voices = []
 			try:
-				for identifier, info in synth.availableVoices.items():
+				# The speech settings screen shows every voice of every installed engine, so it
+				# asks for the full list when the driver keeps one ("allVoices"); the rest of the
+				# reader keeps the short current-engine list.
+				full = synth.allVoices() if hasattr(synth, "allVoices") else synth.availableVoices
+				for identifier, info in full.items():
 					voices.append([identifier, info.displayName])
 			except Exception:
 				pass

@@ -333,8 +333,8 @@ class ReaderService : AccessibilityService() {
 
     /**
      * Every gesture goes through the assignment the user made, the way TalkBack does it.
-     * The defaults are TalkBack's own defaults, so out of the box a swipe right is previous and a
-     * swipe left is next, as before.
+     * The defaults are TalkBack's own defaults, so out of the box a swipe right is next and a
+     * swipe left is previous.
      */
     override fun onGesture(gestureId: Int): Boolean {
         Log.i(TAG, "gesture id=" + gestureId)
@@ -346,8 +346,11 @@ class ReaderService : AccessibilityService() {
     }
 
     /**
-     * Raw touches, used for the two-direction swipes. Android only delivers these from 14 (API 34);
-     * on older versions the gestures Android itself recognises still arrive through onGesture.
+     * Raw touches, used on Android 14 and newer as a backup for the gestures the platform
+     * recogniser missed (two-direction and angle swipes, straight swipes, the three-finger tap).
+     * On Android 10 through 13 this callback is never called; there every gesture arrives through
+     * onGesture, which has carried the one-finger, multi-finger and two-direction ids since
+     * Android 4.1.
      */
     override fun onMotionEvent(event: MotionEvent) {
         gestures?.onTouchEvent(event)
@@ -453,8 +456,10 @@ class ReaderService : AccessibilityService() {
             "OPEN_NVDA_MENU" -> openNvdaMenu()
             "SELECT_NEXT_SETTING" -> ring?.next()
             "SELECT_PREVIOUS_SETTING" -> ring?.previous()
-            "SELECTED_SETTING_NEXT_ACTION" -> ring?.change(true)
-            "SELECTED_SETTING_PREVIOUS_ACTION" -> ring?.change(false)
+            "SELECTED_SETTING_NEXT_ACTION" ->
+                if (ring?.hasSelection == true) ring?.change(true) else moveFocus(true)
+            "SELECTED_SETTING_PREVIOUS_ACTION" ->
+                if (ring?.hasSelection == true) ring?.change(false) else moveFocus(false)
             "ANNOUNCE_CURRENT_TIME_AND_DATE" -> say(clockText())
             "ANNOUNCE_BATTERY_STATE" -> say(batteryText())
             "REPORT_FOCUS" -> {

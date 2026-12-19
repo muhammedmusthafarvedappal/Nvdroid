@@ -29,12 +29,20 @@ internal class SettingsRing(private val context: Context, private val speak: (St
         "speechMode",
     )
 
+    /** True once a gesture has picked a setting; false before any setting is selected. */
+    val hasSelection: Boolean
+        get() = index >= 0
+
     fun next() = move(1)
 
     fun previous() = move(-1)
 
+    /**
+     * Changes the selected setting. With nothing selected there is nothing to change: the
+     * gesture must not silently fall back to the first setting (rate) and start speaking it.
+     */
     fun change(forward: Boolean) {
-        if (index < 0) index = 0
+        if (index < 0) return
         val name = settings[index]
         val values = read()
         when (name) {

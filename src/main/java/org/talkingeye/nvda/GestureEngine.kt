@@ -1,18 +1,22 @@
 package org.talkingeye.nvda
 
 import android.accessibilityservice.AccessibilityService
-import android.os.Build
+import android.os.SystemClock
 import android.view.MotionEvent
 
 /**
  * Turns a gesture into the action the user assigned to it.
  *
- * Two sources feed it, and that is a platform limit rather than a choice:
- *  - AccessibilityService.onGesture, available on every Android version, reports a fixed set of
- *    gestures: one, two, three and four finger swipes, single and double taps, double tap and
- *    hold, and the multi-finger tap families. It never reports a back-and-forth swipe.
- *  - AccessibilityService.onMotionEvent, available from Android 14 (API 34), gives the raw touch
- *    stream, so the two-direction swipes TalkBack offers can be recognised here.
+ * Two sources feed it:
+ *  - AccessibilityService.onGesture is the primary source on every Android version (API 16+),
+ *    including Android 10 through 17. Android's own AccessibilityGestureDetector recognises and
+ *    reports the one-finger swipes, the multi-finger taps and swipes, the two-direction swipes
+ *    (GESTURE_SWIPE_*_AND_*, ids 5-16) and the angle swipes, so all of TalkBack's gesture
+ *    families are available on Android 10, 11, 12 and 13 as well as 14-17.
+ *  - AccessibilityService.onMotionEvent, available from Android 14 (API 34) when the service asks
+ *    for flagSendMotionEvents, gives the raw touch stream. It is used only as a backup when the
+ *    platform recogniser did not report anything for the same touch sequence, so swipes the
+ *    platform missed still fire, and a gesture the platform did report is never fired twice.
  *
  * TalkBack itself recognises everything from raw events, but the code that feeds it raw events is
  * not in its open source repository, so this file is our own equivalent, with TalkBack's gesture
@@ -25,21 +29,27 @@ internal class GestureEngine(
     private val trapGestures: () -> Boolean = { true },
 ) {
 
-    /** Raw touch tracking: the two-direction swipes and the three-finger tap. */
+    /** Raw touch tracking: fallback for the gestures the platform detector missed. */
     private val path = ArrayList<FloatArray>()
     private var tracking = false
     private var maxPointers = 0
     private var downAt = 0L
     private var travel = 0f
+    private var lastSystemGestureAt = 0L
     private val lastFired = HashMap<String, Long>()
 
+    private val density: Float
+        get() = service.resources.displayMetrics.density
+
     fun onSystemGesture(gestureId: Int): Boolean {
+        // The platform recognised this touch sequence; the raw backup steps aside until the
+        // fingers lift so one swipe cannot produce two actions.
+        lastSystemGestureAt = SystemClock.uptimeMillis()
         val name = gestureNameForSystemId(gestureId) ?: return false
         return fire(name)
     }
 
     fun onTouchEvent(event: MotionEvent): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 path.clear()
@@ -66,15 +76,18 @@ internal class GestureEngine(
                 if (!tracking) return false
                 tracking = false
                 path.add(floatArrayOf(event.x, event.y))
+                // If the platform recogniser delivered a gesture for this touch sequence, it owns
+                // the gesture; the raw recogniser only fills in what the platform missed.
+                if (lastSystemGestureAt >= downAt) return false
                 val duration = event.eventTime - downAt
                 // A three-finger tap: the platform usually reports this itself, but an OEM build
                 // that does not would leave the gesture dead, so we recognise it from the raw path
                 // too. The debounce keeps the two paths from firing it twice.
-                if (maxPointers == 3 && duration <= TAP_MS && travel <= TAP_SLOP_PX) {
+                if (maxPointers == 3 && duration <= TAP_MS && travel <= TAP_SLOP_DP * density) {
                     return fire("3finger_1tap")
                 }
                 if (maxPointers != 1) return false
-                val name = twoDirectionGesture() ?: straightSwipeGesture(duration) ?: return false
+                val name = twoDirectionGesture(duration) ?: straightSwipeGesture(duration) ?: return false
                 return fire(name)
             }
             MotionEvent.ACTION_CANCEL -> {
@@ -117,47 +130,57 @@ internal class GestureEngine(
 
     /**
      * A single stroke that goes one way and then the other, which is the gesture family TalkBack
-     * calls back-and-forth. Directions are physical; TalkBack's ids are mirrored for right-to-left
-     * languages, so "swipe right then left" is the id left_and_right, exactly as its own screen
-     * shows it.
+     * calls back-and-forth. TalkBack's ids name the content direction, which is the mirror of the
+     * finger's physical direction: finger moving right is the id "left", moving left is "right".
+     * Runs shorter than [RUN_DP] are treated as finger jitter and dropped, so an ordinary slightly
+     * curved swipe is not mistaken for a two-direction gesture.
      */
-    private fun twoDirectionGesture(): String? {
+    private fun twoDirectionGesture(durationMs: Long): String? {
+        if (durationMs > TWO_DIRECTION_MAX_MS) return null
         if (path.size < 4) return null
-        val runs = ArrayList<String>()
-        var runPixels = 0f
-        var last = ""
+        val step = STEP_DP * density
+        val segments = ArrayList<Pair<String, Float>>()
         for (index in 1 until path.size) {
             val dx = path[index][0] - path[index - 1][0]
             val dy = path[index][1] - path[index - 1][1]
-            if (Math.abs(dx) < STEP_PIXELS && Math.abs(dy) < STEP_PIXELS) continue
-            val direction = if (Math.abs(dx) > Math.abs(dy)) {
+            if (Math.abs(dx) < step && Math.abs(dy) < step) continue
+            val horizontal = Math.abs(dx) >= Math.abs(dy)
+            val direction = if (horizontal) {
                 if (dx > 0) "left" else "right"
             } else {
                 if (dy > 0) "down" else "up"
             }
-            if (direction == last) {
-                runPixels += Math.abs(if (direction == "up" || direction == "down") dy else dx)
+            val length = if (horizontal) Math.abs(dx) else Math.abs(dy)
+            if (segments.isNotEmpty() && segments.last().first == direction) {
+                val lastIndex = segments.lastIndex
+                segments[lastIndex] = Pair(direction, segments[lastIndex].second + length)
             } else {
-                if (last.isNotEmpty() && runPixels >= RUN_PIXELS) runs.add(last)
-                last = direction
-                runPixels = Math.abs(if (direction == "up" || direction == "down") dy else dx)
+                segments.add(Pair(direction, length))
             }
         }
-        if (last.isNotEmpty() && runPixels >= RUN_PIXELS) runs.add(last)
-        if (runs.size != 2 || runs[0] == runs[1]) return null
-        val candidate = runs[0] + "_and_" + runs[1]
+        val minRun = RUN_DP * density
+        val runs = ArrayList<Pair<String, Float>>()
+        for (segment in segments) {
+            if (segment.second < minRun) continue
+            if (runs.isNotEmpty() && runs.last().first == segment.first) {
+                val lastIndex = runs.lastIndex
+                runs[lastIndex] = Pair(segment.first, runs[lastIndex].second + segment.second)
+            } else {
+                runs.add(segment)
+            }
+        }
+        if (runs.size != 2 || runs[0].first == runs[1].first) return null
+        val candidate = runs[0].first + "_and_" + runs[1].first
         return if (GestureCatalog.gestureById.containsKey(candidate)) candidate else null
     }
 
     /**
-     * A straight single-finger swipe, read from the raw path.
-     *
-     * The platform reports one-finger swipes through onGesture already; on devices where that
-     * delivery is unreliable the raw touch stream is the fallback. A straight stroke is one whose
-     * path stays close to the line between its ends, so a back-and-forth gesture is left to
-     * [twoDirectionGesture]. The direction names follow TalkBack's ids: the finger moving right
-     * is the id "left" (the previous item), moving left is "right" (the next item), up is "up"
-     * and down is "down".
+     * A straight single-finger swipe, read from the raw path as a backup for the platform's own
+     * onGesture delivery. A straight stroke is one whose path stays close to the line between its
+     * ends (travel close to the end-to-end distance), so a back-and-forth gesture is left to
+     * [twoDirectionGesture] and a near-diagonal swipe is left to the platform's angle gestures.
+     * The direction names follow TalkBack's ids: finger moving right is "left" (next item),
+     * moving left is "right" (previous item), up is "up" and down is "down".
      */
     private fun straightSwipeGesture(durationMs: Long): String? {
         if (path.size < 2) return null
@@ -167,10 +190,12 @@ internal class GestureEngine(
         val dx = end[0] - start[0]
         val dy = end[1] - start[1]
         val distance = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
-        val threshold = STRAIGHT_SWIPE_DP * service.resources.displayMetrics.density
-        if (distance < threshold) return null
+        if (distance < STRAIGHT_SWIPE_DP * density) return null
         if (travel > distance * STRAIGHT_RATIO) return null
-        val name = if (Math.abs(dx) > Math.abs(dy)) {
+        val absX = Math.abs(dx)
+        val absY = Math.abs(dy)
+        if (minOf(absX, absY) > maxOf(absX, absY) * DIAGONAL_REJECT) return null
+        val name = if (absX > absY) {
             if (dx > 0) "left" else "right"
         } else {
             if (dy > 0) "down" else "up"
@@ -179,24 +204,43 @@ internal class GestureEngine(
     }
 
     companion object {
-        private const val STEP_PIXELS = 6f
-        private const val RUN_PIXELS = 40f
+        private const val STEP_DP = 4f
+        private const val RUN_DP = 24f
         private const val TAP_MS = 300L
-        private const val TAP_SLOP_PX = 40f
+        private const val TAP_SLOP_DP = 16f
         private const val DEBOUNCE_MS = 400L
-        private const val SWIPE_MAX_MS = 800L
+        private const val SWIPE_MAX_MS = 1200L
+        private const val TWO_DIRECTION_MAX_MS = 1500L
         private const val STRAIGHT_SWIPE_DP = 48f
-        private const val STRAIGHT_RATIO = 1.6f
+        private const val STRAIGHT_RATIO = 1.9f
+        private const val DIAGONAL_REJECT = 0.6f
 
         /**
          * Android's own gesture ids mapped to TalkBack's gesture names. Ids that Android reports
          * and TalkBack has no name for are left out on purpose.
+         *
+         * The two-direction ids are named by the finger's physical directions. TalkBack's ids name
+         * the content direction, so every horizontal direction is mirrored: Android's
+         * GESTURE_SWIPE_LEFT_AND_RIGHT (finger left, then right) is "right_and_left", the id whose
+         * screen title is "Swipe left then right".
          */
         fun gestureNameForSystemId(systemId: Int): String? = when (systemId) {
             AccessibilityService.GESTURE_SWIPE_UP -> "up"
             AccessibilityService.GESTURE_SWIPE_DOWN -> "down"
             AccessibilityService.GESTURE_SWIPE_RIGHT -> "left"
             AccessibilityService.GESTURE_SWIPE_LEFT -> "right"
+            AccessibilityService.GESTURE_SWIPE_LEFT_AND_RIGHT -> "right_and_left"
+            AccessibilityService.GESTURE_SWIPE_RIGHT_AND_LEFT -> "left_and_right"
+            AccessibilityService.GESTURE_SWIPE_UP_AND_DOWN -> "up_and_down"
+            AccessibilityService.GESTURE_SWIPE_DOWN_AND_UP -> "down_and_up"
+            AccessibilityService.GESTURE_SWIPE_LEFT_AND_UP -> "right_and_up"
+            AccessibilityService.GESTURE_SWIPE_LEFT_AND_DOWN -> "right_and_down"
+            AccessibilityService.GESTURE_SWIPE_RIGHT_AND_UP -> "left_and_up"
+            AccessibilityService.GESTURE_SWIPE_RIGHT_AND_DOWN -> "left_and_down"
+            AccessibilityService.GESTURE_SWIPE_UP_AND_LEFT -> "up_and_right"
+            AccessibilityService.GESTURE_SWIPE_UP_AND_RIGHT -> "up_and_left"
+            AccessibilityService.GESTURE_SWIPE_DOWN_AND_LEFT -> "down_and_right"
+            AccessibilityService.GESTURE_SWIPE_DOWN_AND_RIGHT -> "down_and_left"
             AccessibilityService.GESTURE_2_FINGER_SINGLE_TAP -> "2finger_1tap"
             AccessibilityService.GESTURE_2_FINGER_DOUBLE_TAP -> "2finger_2tap"
             AccessibilityService.GESTURE_2_FINGER_DOUBLE_TAP_AND_HOLD -> "2finger_2tap_hold"
