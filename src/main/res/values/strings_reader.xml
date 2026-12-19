@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android UI strings, English (default language).
+  Labels follow NVDA's own English source strings (the msgids in nvda.po), so the app reads the
+  same way as NVDA on Windows. English is the app default; other languages live in
+  values-<locale>/ and fall back to these strings for any key they do not translate.
+-->
+<resources>
+
+    <string name="reader_role_button">button</string>
+    <string name="reader_role_checkbox">check box</string>
+    <string name="reader_role_radio">radio button</string>
+    <string name="reader_role_switch">switch</string>
+    <string name="reader_role_edit">text field</string>
+
+    <string name="reader_state_checked">checked</string>
+    <string name="reader_state_unchecked">not checked</string>
+    <string name="reader_state_disabled">unavailable</string>
+
+    <string name="reader_password">Password</string>
+
+    <string name="reader_separator">, </string>
+
+    <!-- NVDA: "Speech" and "Keyboard" -->
+    <string name="ui_open_speech_settings">Speech</string>
+    <string name="ui_open_keyboard_settings">Keyboard</string>
+
+    <!-- App text -->
+    <string name="ui_service_on">Screen reader is running</string>
+    <string name="ui_service_off">Screen reader is off. Open accessibility settings and turn it on.</string>
+    <string name="ui_open_accessibility">Open accessibility settings</string>
+    <string name="ui_save_report">Save diagnostic report</string>
+    <string name="ui_accessibility_missing">Accessibility settings are not available on this device</string>
+    <string name="ui_open_language">Language</string>
+    <string name="language_title">Language</string>
+    <string name="language_current_suffix"> (current)</string>
+    <string name="language_note">Choose the language the app shows and speaks. English is the default. Where a language has no translation yet, English is used instead.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_speech_title">Speech</string>
+    <string name="settings_keyboard_title">Keyboard</string>
+
+    <!-- NVDA: "&Rate" and "Punctuation/symbol &level:" -->
+    <string name="settings_rate">Rate</string>
+    <string name="settings_symbol_level">Punctuation/symbol level</string>
+
+    <!-- NVDA: pgettext("symbolLevel", ...) -->
+    <string name="settings_symbol_none">None</string>
+    <string name="settings_symbol_some">Some</string>
+    <string name="settings_symbol_most">Most</string>
+    <string name="settings_symbol_all">All</string>
+
+    <!-- NVDA: "Speak typed &characters:" and "Speak typed &words:" -->
+    <string name="settings_echo_chars">Speak typed characters</string>
+    <string name="settings_echo_words">Speak typed words</string>
+
+    <!-- NVDA: "&Pitch", "Say &cap before capitals" and "&Beep for capitals" -->
+    <string name="settings_pitch">Pitch</string>
+    <string name="settings_say_cap">Say \"cap\" before capitals</string>
+    <string name="settings_beep_caps">Beep for capitals</string>
+
+    <!-- App text -->
+    <string name="settings_rate_value">%1$d of 100</string>
+    <string name="settings_close">Back</string>
+    <string name="settings_reader_off_warning">The screen reader is not running right now, so these settings will not take effect. Turn it on from accessibility settings first.</string>
+    <string name="settings_needs_reader">Turn on the screen reader first so the settings work</string>
+
+    <!-- NVDA strings, English source text -->
+    <string name="settings_synth">Synthesizer</string>
+    <string name="settings_change">Change</string>
+    <string name="settings_voice">Voice</string>
+    <string name="settings_volume">Volume</string>
+    <string name="settings_auto_language">Automatic language switching (when supported)</string>
+    <string name="settings_auto_dialect">Automatic dialect switching (when supported)</string>
+
+    <string name="settings_variant">Variant</string>
+    <string name="settings_rate_boost">Rate boost</string>
+    <string name="settings_inflection">Inflection</string>
+    <string name="settings_spelling">Use spelling functionality if supported</string>
+    <string name="settings_cap_pitch">Capital pitch change percentage</string>
+    <string name="settings_dictionaries">Speech dictionaries</string>
+    <string name="settings_dictionary_default">Default dictionary...</string>
+    <string name="settings_dictionary_voice">Voice dictionary...</string>
+    <string name="settings_dictionary_temp">Temporary dictionary...</string>
+    <string name="settings_symbol_pronunciation">Punctuation/symbol pronunciation...</string>
+    <string name="settings_pattern">Pattern</string>
+    <string name="settings_replacement">Replacement</string>
+    <string name="settings_comment">Comment</string>
+    <string name="settings_type">Type</string>
+    <string name="settings_case_sensitive">Case sensitive</string>
+    <string name="settings_add">Add</string>
+    <string name="settings_remove">Remove</string>
+    <string name="settings_enabled">Enabled</string>
+    <string name="settings_symbol">Symbol</string>
+    <string name="settings_level">Level</string>
+    <string name="settings_filter">Filter by:</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cancel">Cancel</string>
+
+    <!-- App text -->
+    <string name="settings_no_results">No results</string>
+    <string name="settings_entry_count">%1$d entries</string>
+    <string name="settings_empty_dictionary">No entries yet</string>
+
+    <!-- App text: gestures screen. Gesture names and actions come from the gesture catalogue. -->
+    <string name="ui_open_gestures">Gestures</string>
+    <string name="settings_gestures_title">Gestures</string>
+    <string name="settings_reset_gestures">Reset gestures to defaults</string>
+    <string name="settings_gesture_unassigned">Unassigned</string>
+    <string name="settings_gestures_summary">%1$d gestures, of which %2$d are available on this device</string>
+    <string name="settings_gesture_reason_fingerprint">Works only on a fingerprint sensor, which is not reliable</string>
+    <string name="settings_gesture_reason_android14">Requires Android 14 or newer, and this device is older</string>
+
+    <!-- NVDA: "NVDA menu". The rest is app text. -->
+    <string name="ui_open_menu">NVDA menu</string>
+    <string name="settings_menu_title">NVDA menu</string>
+    <string name="settings_port_command"> (from this app)</string>
+    <string name="settings_submenu">%1$s, submenu</string>
+    <string name="settings_unavailable_item">%1$s: unavailable, %2$s</string>
+
+    <!-- App text: add-on manager. -->
+    <string name="settings_addons_title">Add-on Manager</string>
+    <string name="settings_install_addon">Install add-on...</string>
+    <string name="settings_enable">Enable</string>
+    <string name="settings_disable">Disable</string>
+    <string name="settings_no_addons">No installed add-ons</string>
+    <string name="settings_addon_enabled">Enabled</string>
+    <string name="settings_addon_disabled">Disabled</string>
+    <string name="settings_report_language">Report language changes</string>
+    <string name="settings_report_unsupported">Report when switching to language is not supported</string>
+    <string name="settings_delayed_char_desc">Delayed descriptions for characters on cursor movement</string>
+    <string name="settings_speech_mode">Speech mode</string>
+    <string name="settings_cldr">Include Unicode Consortium data (including emoji) when processing characters and symbols</string>
+    <string name="settings_modern_regex">Modern regular expression engine in speech dictionaries</string>
+    <string name="settings_report_unsupported_speech">Speech</string>
+    <string name="settings_report_unsupported_beep">Beep</string>
+    <string name="settings_report_unsupported_off">Off</string>
+    <string name="settings_store_open">Open add-on store</string>
+    <string name="settings_store_loading">Loading the add-on list from the NVDA store…</string>
+    <string name="settings_store_reload">Refresh list</string>
+    <string name="settings_store_failed">Could not load the store: %1$s</string>
+    <string name="settings_store_empty">No add-ons compatible with this version</string>
+    <string name="settings_store_summary">%1$d add-ons compatible with NVDA %2$s</string>
+    <string name="settings_store_row">%1$s, version %2$s, %3$s, channel %4$s</string>
+    <string name="settings_store_downloading">Downloading %1$s</string>
+    <string name="settings_store_installed">Downloaded and installed %1$s</string>
+    <string name="settings_store_no_url">No download link for this add-on</string>
+    <string name="settings_install_confirm_title">Install add-on</string>
+    <string name="settings_install_confirm_ask">Are you sure you want to install this add-on?
+Install add-ons only from trusted sources.</string>
+    <string name="settings_install_details">%1$s (%2$s)
+Version: %3$s
+Description: %4$s
+Author: %5$s</string>
+    <string name="settings_install_yes">Install</string>
+    <string name="settings_install_no">Cancel</string>
+    <string name="settings_install_unreadable">Could not read the add-on information</string>
+    <string name="reader_clipboard_empty">Clipboard is empty</string>
+    <string name="reader_no_selection">No text selected</string>
+
+    <!-- What a gesture says when it has nothing to report. -->
+    <string name="reader_no_element">No element</string>
+    <string name="reader_no_scroll">Nothing to scroll</string>
+    <string name="reader_gesture_unavailable">This gesture is not available here</string>
+    <string name="reader_voice_on">Speech on</string>
+    <string name="reader_voice_off">Speech off</string>
+    <string name="reader_paused">Speech paused</string>
+    <string name="reader_resumed">Speech resumed</string>
+    <string name="reader_volume">Volume</string>
+    <string name="reader_time">Time and date</string>
+    <string name="reader_battery">Battery</string>
+    <string name="reader_focus_mode">Focus mode</string>
+    <string name="reader_browse_mode">Browse mode</string>
+    <string name="reader_unknown">?</string>
+    <string name="settings_ring_on">on</string>
+    <string name="settings_ring_off">off</string>
+    <string name="speech_started">NV Droid is now running</string>
+    <string name="speech_stopped">NV Droid is stopping</string>
+    <string name="speech_engine_init_failed">Speech engine failed to initialise: status=%1$s</string>
+    <string name="speech_engine_default">Default: %1$s
+
+All installed engines:
+%2$s</string>
+    <string name="store_server_error">The server returned code %1$d</string>
+    <string name="store_download_failed">Could not download the add-on: %1$s</string>
+    <string name="diagnostic_log_empty">No log yet</string>
+    <string name="diagnostic_log_header">"# NV Droid log. It may contain app and file names that were opened, and error messages.\n# It does not contain text read from the screen or what you type.\n"</string>
+    <string name="diagnostic_log_export_failed">Could not export the log</string>
+</resources>

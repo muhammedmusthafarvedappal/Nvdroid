@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_role_button">ବଟନ୍</string>
+    <string name="reader_role_checkbox">ଚେକ୍ ବକ୍ସ</string>
+    <string name="reader_role_radio">ରେଡିଓ ବଟନ୍</string>
+    <string name="reader_role_switch">ସୁଇଚ୍</string>
+    <string name="reader_role_edit">ଟେକ୍ସଟ୍ ଫିଲ୍ଡ</string>
+    <string name="reader_state_checked">ଚେକ୍ ହୋଇଛି</string>
+    <string name="reader_state_unchecked">ଚେକ୍ ହୋଇନାହିଁ</string>
+    <string name="reader_state_disabled">ଉପଲବ୍ଧ ନାହିଁ</string>
+    <string name="reader_password">ପାସୱାର୍ଡ</string>
+    <string name="ui_open_speech_settings">ବକ୍ତୃତା</string>
+    <string name="ui_open_keyboard_settings">କୀବୋର୍ଡ</string>
+    <string name="ui_service_on">ସ୍କ୍ରିନ୍ ରିଡର୍ ଚାଲୁଛି</string>
+    <string name="ui_service_off">ସ୍କ୍ରିନ୍ ରିଡର୍ ବନ୍ଦ ଅଛି। ଆକ୍ସେସିବିଲିଟି ସେଟିଂସ୍ ଖୋଲି ଏହାକୁ ଚାଲୁ କରନ୍ତୁ।</string>
+    <string name="ui_open_accessibility">ଆକ୍ସେସିବିଲିଟି ସେଟିଂସ୍ ଖୋଲନ୍ତୁ</string>
+    <string name="ui_save_report">ଡାଇଗ୍ନୋଷ୍ଟିକ୍ ରିପୋର୍ଟ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="ui_accessibility_missing">ଏହି ଡିଭାଇସ୍‌ରେ ଆକ୍ସେସିବିଲିଟି ସେଟିଂସ୍ ଉପଲବ୍ଧ ନାହିଁ</string>
+    <string name="ui_open_language">ଭାଷା</string>
+    <string name="language_title">ଭାଷା</string>
+    <string name="language_current_suffix"> (ବର୍ତ୍ତମାନ)</string>
+    <string name="language_note">ଆପ୍ ଦେଖାଉଥିବା ଏବଂ କହୁଥିବା ଭାଷା ବାଛନ୍ତୁ। ଇଂରାଜୀ ଡିଫଲ୍ଟ। ଅନୁବାଦ ନଥିଲେ ଇଂରାଜୀ ବ୍ୟବହାର ହେବ।</string>
+    <string name="settings_title">ସେଟିଂସ୍</string>
+    <string name="settings_speech_title">ବକ୍ତୃତା</string>
+    <string name="settings_keyboard_title">କୀବୋର୍ଡ</string>
+    <string name="settings_ok">ଠିକ୍ ଅଛି</string>
+    <string name="settings_cancel">ବାତିଲ୍</string>
+    <string name="settings_close">ପଛକୁ</string>
+    <string name="settings_needs_reader">ସେଟିଂସ୍ କାମ କରିବାକୁ ପ୍ରଥମେ ସ୍କ୍ରିନ୍ ରିଡର୍ ଚାଲୁ କରନ୍ତୁ</string>
+    <string name="ui_open_gestures">ଆଙ୍ଗଠା</string>
+    <string name="ui_open_menu">NVDA ମେନୁ</string>
+    <string name="settings_install_yes">ଇନଷ୍ଟଲ୍</string>
+    <string name="settings_install_no">ବାତିଲ୍</string>
+    <string name="reader_no_element">କୌଣସି ଉପାଦାନ ନାହିଁ</string>
+    <string name="reader_no_scroll">ସ୍କ୍ରୋଲ୍ କରିବାକୁ କିଛି ନାହିଁ</string>
+    <string name="reader_voice_on">ବକ୍ତୃତା ଚାଲୁ</string>
+    <string name="reader_voice_off">ବକ୍ତୃତା ବନ୍ଦ</string>
+</resources>

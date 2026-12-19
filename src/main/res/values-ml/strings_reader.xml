@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_role_button">ബട്ടൺ</string>
+    <string name="reader_role_checkbox">ചെക്ക്ബോക്സ്</string>
+    <string name="reader_role_radio">റേഡിയോ ബട്ടൺ</string>
+    <string name="reader_role_switch">സ്വിച്ച്</string>
+    <string name="reader_role_edit">ടെക്സ്റ്റ് ഫീൽഡ്</string>
+    <string name="reader_state_checked">ടിക്ക് ചെയ്തു</string>
+    <string name="reader_state_unchecked">ടിക്ക് ചെയ്തിട്ടില്ല</string>
+    <string name="reader_state_disabled">ലഭ്യമല്ല</string>
+    <string name="reader_password">പാസ്‌വേഡ്</string>
+    <string name="ui_open_speech_settings">സംസാരം</string>
+    <string name="ui_open_keyboard_settings">കീബോർഡ്</string>
+    <string name="ui_service_on">സ്ക്രീൻ റീഡർ പ്രവർത്തിക്കുന്നു</string>
+    <string name="ui_service_off">സ്ക്രീൻ റീഡർ ഓഫാണ്. ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങളിൽ പോയി ഓൺ ചെയ്യുക.</string>
+    <string name="ui_open_accessibility">ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങൾ തുറക്കുക</string>
+    <string name="ui_save_report">ഡയഗ്നോസ്റ്റിക് റിപ്പോർട്ട് സേവ് ചെയ്യുക</string>
+    <string name="ui_accessibility_missing">ഈ ഉപകരണത്തിൽ ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങൾ ലഭ്യമല്ല</string>
+    <string name="ui_open_language">ഭാഷ</string>
+    <string name="language_title">ഭാഷ</string>
+    <string name="language_current_suffix"> (നിലവിലെ)</string>
+    <string name="language_note">ആപ്പ് കാണിക്കുന്നതും സംസാരിക്കുന്നതുമായ ഭാഷ തിരഞ്ഞെടുക്കുക. ഇംഗ്ലീഷാണ് സ്വതവേയുള്ളത്. ഒരു ഭാഷയ്ക്ക് വിവർത്തനം ഇല്ലെങ്കിൽ ഇംഗ്ലീഷ് ഉപയോഗിക്കും.</string>
+    <string name="settings_title">ക്രമീകരണങ്ങൾ</string>
+    <string name="settings_speech_title">സംസാരം</string>
+    <string name="settings_keyboard_title">കീബോർഡ്</string>
+    <string name="settings_ok">ശരി</string>
+    <string name="settings_cancel">റദ്ദാക്കുക</string>
+    <string name="settings_close">തിരികെ</string>
+    <string name="settings_needs_reader">ക്രമീകരണങ്ങൾ പ്രവർത്തിക്കാൻ ആദ്യം സ്ക്രീൻ റീഡർ ഓൺ ചെയ്യുക</string>
+    <string name="settings_reader_off_warning">സ്ക്രീൻ റീഡർ ഇപ്പോൾ പ്രവർത്തിക്കുന്നില്ല, അതിനാൽ ഈ ക്രമീകരണങ്ങൾ പ്രാബല്യത്തിൽ വരില്ല. ആദ്യം ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങളിൽ നിന്ന് അത് ഓൺ ചെയ്യുക.</string>
+    <string name="ui_open_gestures">ആംഗ്യങ്ങൾ</string>
+    <string name="ui_open_menu">NVDA മെനു</string>
+    <string name="settings_install_yes">ഇൻസ്റ്റാൾ ചെയ്യുക</string>
+    <string name="settings_install_no">റദ്ദാക്കുക</string>
+    <string name="reader_no_element">ഘടകമില്ല</string>
+    <string name="reader_no_scroll">സ്ക്രോൾ ചെയ്യാൻ ഒന്നുമില്ല</string>
+    <string name="reader_gesture_unavailable">ഈ ആംഗ്യം ഇവിടെ ലഭ്യമല്ല</string>
+    <string name="reader_voice_on">സംസാരം ഓൺ</string>
+    <string name="reader_voice_off">സംസാരം ഓഫ്</string>
+</resources>

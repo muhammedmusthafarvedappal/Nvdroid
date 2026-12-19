@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_role_button">دکمه</string>
+    <string name="reader_role_checkbox">کادر انتخاب</string>
+    <string name="reader_role_radio">دکمه رادیویی</string>
+    <string name="reader_role_switch">کلید</string>
+    <string name="reader_role_edit">فیلد متنی</string>
+    <string name="reader_state_checked">انتخاب‌شده</string>
+    <string name="reader_state_unchecked">انتخاب‌نشده</string>
+    <string name="reader_state_disabled">در دسترس نیست</string>
+    <string name="reader_password">گذرواژه</string>
+    <string name="ui_open_speech_settings">گفتار</string>
+    <string name="ui_open_keyboard_settings">صفحه‌کلید</string>
+    <string name="ui_service_on">صفحه‌خوان در حال اجراست</string>
+    <string name="ui_service_off">صفحه‌خوان خاموش است. تنظیمات دسترس‌پذیری را باز کنید و آن را روشن کنید.</string>
+    <string name="ui_open_accessibility">باز کردن تنظیمات دسترس‌پذیری</string>
+    <string name="ui_save_report">ذخیره گزارش تشخیصی</string>
+    <string name="ui_accessibility_missing">تنظیمات دسترس‌پذیری در این دستگاه موجود نیست</string>
+    <string name="ui_open_language">زبان</string>
+    <string name="language_title">زبان</string>
+    <string name="language_current_suffix"> (کنونی)</string>
+    <string name="language_note">زبان نمایش و گفتار برنامه را انتخاب کنید. پیش‌فرض انگلیسی است. اگر ترجمه‌ای موجود نباشد انگلیسی استفاده می‌شود.</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_speech_title">گفتار</string>
+    <string name="settings_keyboard_title">صفحه‌کلید</string>
+    <string name="settings_ok">تأیید</string>
+    <string name="settings_cancel">لغو</string>
+    <string name="settings_close">بازگشت</string>
+    <string name="settings_needs_reader">برای کار کردن تنظیمات ابتدا صفحه‌خوان را روشن کنید</string>
+    <string name="ui_open_gestures">حرکات</string>
+    <string name="ui_open_menu">منوی NVDA</string>
+    <string name="settings_install_yes">نصب</string>
+    <string name="settings_install_no">لغو</string>
+    <string name="reader_no_element">عنصری وجود ندارد</string>
+    <string name="reader_no_scroll">چیزی برای پیمایش نیست</string>
+    <string name="reader_voice_on">گفتار روشن</string>
+    <string name="reader_voice_off">گفتار خاموش</string>
+</resources>

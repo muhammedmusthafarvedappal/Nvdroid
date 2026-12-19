@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nvda_settings_title">Настройки NVDA</string>
+    <string name="nvda_settings_apply">Применить</string>
+    <string name="nvda_category_general">Общие</string>
+    <string name="nvda_category_braille">Брайль</string>
+    <string name="nvda_category_audio">Звук</string>
+    <string name="nvda_category_privacy_security">Конфиденциальность и безопасность</string>
+    <string name="nvda_category_vision">Зрение</string>
+    <string name="nvda_category_magnifier">Экранная лупа</string>
+    <string name="nvda_category_mouse">Мышь</string>
+    <string name="nvda_category_touch_interaction">Сенсорное управление</string>
+    <string name="nvda_category_review_cursor">Курсор просмотра</string>
+    <string name="nvda_category_object_presentation">Представление объектов</string>
+    <string name="nvda_category_input_composition">Ввод текста</string>
+    <string name="nvda_category_browse_mode">Режим обзора</string>
+    <string name="nvda_category_document_formatting">Форматирование документа</string>
+    <string name="nvda_category_document_navigation">Навигация по документу</string>
+    <string name="nvda_category_math">Математика</string>
+    <string name="nvda_category_addon_store">Магазин дополнений...</string>
+    <string name="nvda_category_remote_access">Удалённый доступ</string>
+    <string name="nvda_category_windows_ocr">Windows OCR</string>
+    <string name="nvda_category_advanced">Дополнительно</string>
+    <string name="nvda_status_not_ported">Ещё не перенесено</string>
+    <string name="nvda_status_not_applicable">Неприменимо</string>
+    <string name="nvda_general_language">Язык:</string>
+    <string name="nvda_general_language_hint">Выберите язык интерфейса и озвучивания. По умолчанию английский. Если перевода нет, используется английский.</string>
+    <string name="nvda_browse_max_line_length">Максимальное число символов в одной строке:</string>
+    <string name="nvda_browse_use_screen_layout">Использовать разметку экрана</string>
+    <string name="nvda_browse_report_layout_tables">Сообщать о таблицах разметки</string>
+    <string name="nvda_browse_auto_say_all">Автоматически читать всё при загрузке страницы</string>
+    <string name="nvda_browse_auto_focus_focus_changes">Автоматический режим ввода при смене фокуса</string>
+    <string name="nvda_browse_auto_focus_caret_move">Автоматический режим ввода при перемещении курсора</string>
+    <string name="nvda_browse_audio_indication">Звуковое указание режимов обзора и ввода</string>
+    <string name="nvda_browse_trap_gestures">Не передавать в документ жесты, не являющиеся командами</string>
+    <string name="nvda_browse_enable_on_load">Включать режим обзора при загрузке страницы</string>
+    <string name="nvda_docnav_paragraph_style">Стиль абзаца:</string>
+    <string name="nvda_docnav_paragraph_application">Как в приложении</string>
+    <string name="nvda_docnav_paragraph_single_line">Одиночный разрыв строки</string>
+    <string name="nvda_docnav_paragraph_multi_line">Несколько разрывов строки</string>
+    <string name="nvda_docnav_word_segmentation">Стандарт разделения слов:</string>
+    <string name="nvda_docnav_word_default">По умолчанию</string>
+    <string name="nvda_docnav_word_auto">Автоматически</string>
+    <string name="nvda_docnav_word_chinese">Китайский</string>
+    <string name="nvda_docnav_word_icu">Unicode (ICU)</string>
+    <string name="nvda_docnav_word_uniscribe">Устаревший (Uniscribe)</string>
+</resources>

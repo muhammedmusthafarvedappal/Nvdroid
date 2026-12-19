@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nvda_settings_title">Налаштування NVDA</string>
+    <string name="nvda_settings_apply">Застосувати</string>
+    <string name="nvda_category_general">Загальні</string>
+    <string name="nvda_category_braille">Брайль</string>
+    <string name="nvda_category_audio">Звук</string>
+    <string name="nvda_category_privacy_security">Приватність і безпека</string>
+    <string name="nvda_category_vision">Зір</string>
+    <string name="nvda_category_magnifier">Екранна лупа</string>
+    <string name="nvda_category_mouse">Миша</string>
+    <string name="nvda_category_touch_interaction">Сенсорна взаємодія</string>
+    <string name="nvda_category_review_cursor">Курсор перегляду</string>
+    <string name="nvda_category_object_presentation">Подання об’єктів</string>
+    <string name="nvda_category_input_composition">Введення тексту</string>
+    <string name="nvda_category_browse_mode">Режим огляду</string>
+    <string name="nvda_category_document_formatting">Форматування документа</string>
+    <string name="nvda_category_document_navigation">Навігація документом</string>
+    <string name="nvda_category_math">Математика</string>
+    <string name="nvda_category_addon_store">Магазин доповнень...</string>
+    <string name="nvda_category_remote_access">Віддалений доступ</string>
+    <string name="nvda_category_windows_ocr">Windows OCR</string>
+    <string name="nvda_category_advanced">Додатково</string>
+    <string name="nvda_status_not_ported">Ще не перенесено</string>
+    <string name="nvda_status_not_applicable">Не застосовно</string>
+    <string name="nvda_general_language">Мова:</string>
+    <string name="nvda_general_language_hint">Виберіть мову інтерфейсу та озвучення. За замовчуванням англійська. Якщо перекладу немає, використовується англійська.</string>
+    <string name="nvda_browse_max_line_length">Максимальна кількість символів в одному рядку:</string>
+    <string name="nvda_browse_use_screen_layout">Використовувати розмітку екрана</string>
+    <string name="nvda_browse_report_layout_tables">Повідомляти про таблиці розмітки</string>
+    <string name="nvda_browse_auto_say_all">Автоматично читати все під час завантаження сторінки</string>
+    <string name="nvda_browse_auto_focus_focus_changes">Автоматичний режим введення під час зміни фокуса</string>
+    <string name="nvda_browse_auto_focus_caret_move">Автоматичний режим введення під час руху курсора</string>
+    <string name="nvda_browse_audio_indication">Звукова вказівка режимів огляду та введення</string>
+    <string name="nvda_browse_trap_gestures">Не передавати в документ жести, що не є командами</string>
+    <string name="nvda_browse_enable_on_load">Вмикати режим огляду під час завантаження сторінки</string>
+    <string name="nvda_docnav_paragraph_style">Стиль абзацу:</string>
+    <string name="nvda_docnav_paragraph_application">Як у програмі</string>
+    <string name="nvda_docnav_paragraph_single_line">Одинарний розрив рядка</string>
+    <string name="nvda_docnav_paragraph_multi_line">Кілька розривів рядка</string>
+    <string name="nvda_docnav_word_segmentation">Стандарт поділу слів:</string>
+    <string name="nvda_docnav_word_default">За замовчуванням</string>
+    <string name="nvda_docnav_word_auto">Автоматично</string>
+    <string name="nvda_docnav_word_chinese">Китайська</string>
+    <string name="nvda_docnav_word_icu">Unicode (ICU)</string>
+    <string name="nvda_docnav_word_uniscribe">Застарілий (Uniscribe)</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_report_button">ഡയഗ്നോസ്റ്റിക് റിപ്പോർട്ട് സേവ് ചെയ്യുക</string>
+    <string name="report_saved">റിപ്പോർട്ട് സേവ് ചെയ്തു</string>
+    <string name="report_save_failed">റിപ്പോർട്ട് സേവ് ചെയ്യാനായില്ല</string>
+    <string name="report_save_unsupported">ഈ ഉപകരണം സേവ് ഡയലോഗ് പിന്തുണയ്ക്കുന്നില്ല</string>
+</resources>
