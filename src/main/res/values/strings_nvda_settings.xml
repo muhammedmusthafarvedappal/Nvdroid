@@ -165,4 +165,14 @@
     <string name="nvda_docnav_word_icu">Unicode (ICU)</string>
     <string name="nvda_docnav_word_uniscribe">Legacy (Uniscribe)</string>
 
+
+    <!-- Audio panel: NVDA's Audio settings, bound to the [audio] section of NVDA's configSpec. -->
+    <string name="nvda_audio_sound_volume">Sound volume:</string>
+    <string name="nvda_audio_follows_voice">Sound volume follows voice</string>
+    <string name="nvda_audio_ducking">Audio ducking mode:</string>
+    <string name="nvda_audio_ducking_off">No audio ducking</string>
+    <string name="nvda_audio_ducking_when_speaking">Duck when NVDA is speaking</string>
+    <string name="nvda_audio_ducking_always">Always duck</string>
+    <string name="nvda_audio_awake_time">Audio awake time (seconds):</string>
+
 </resources>

@@ -186,4 +186,35 @@ All installed engines:
     <string name="diagnostic_log_empty">No log yet</string>
     <string name="diagnostic_log_header">"# NV Droid log. It may contain app and file names that were opened, and error messages.\n# It does not contain text read from the screen or what you type.\n"</string>
     <string name="diagnostic_log_export_failed">Could not export the log</string>
+
+    <!-- About screen. Its text is part of the app's identity and stays in English. -->
+    <string name="about_title">About</string>
+    <string name="ui_open_about">About</string>
+    <string name="about_app_name">NV Droid</string>
+    <string name="about_beta">Beta version</string>
+    <string name="about_beta_note">This is a beta version. Features may change, and some parts may still be incomplete.</string>
+    <string name="about_description">NV Droid is an Android screen reader built on the NVDA screen reader engine. It reads the screen aloud, supports touch exploration and NVDA style gestures, browse mode and document navigation, and ships an NVDA settings panel.</string>
+    <string name="about_creator">Created by Muhammed Musthafa R V Edappal</string>
+    <string name="about_license">License: GNU General Public License v2.0 (GPL-2.0)</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_source">GitHub: %1$s</string>
+    <string name="about_open_github">Open GitHub profile</string>
+    <string name="about_no_browser">No browser available</string>
+
+    <!-- Advanced settings screen: NV Droid's own extras. -->
+    <string name="advanced_title">Advanced settings</string>
+    <string name="ui_open_advanced">Advanced settings</string>
+    <string name="advanced_note">Extra features of NV Droid that are not part of NVDA\'s own settings. Changes apply immediately.</string>
+    <string name="advanced_section_feedback">Touch feedback</string>
+    <string name="advanced_vibration">Vibrate on gestures</string>
+    <string name="advanced_explore_vibration">Vibrate when exploring the screen</string>
+    <string name="advanced_screen_vibration">Vibrate when the screen changes</string>
+    <string name="advanced_strength">Vibration strength</string>
+    <string name="advanced_strength_short">Short</string>
+    <string name="advanced_strength_medium">Medium</string>
+    <string name="advanced_strength_long">Long</string>
+    <string name="advanced_section_startup">Startup</string>
+    <string name="advanced_startup_sound">Startup sound</string>
+    <string name="advanced_startup_vibration">Vibrate when NV Droid starts</string>
+
 </resources>

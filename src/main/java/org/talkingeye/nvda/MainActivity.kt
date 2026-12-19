@@ -85,6 +85,20 @@ class MainActivity : AppCompatActivity() {
             openSettings(SettingsActivity.SECTION_GESTURES)
         }
 
+        val advancedButton = Button(this).apply {
+            text = getString(R.string.ui_open_advanced)
+        }
+        advancedButton.setOnClickListener {
+            startActivity(Intent(this, AdvancedSettingsActivity::class.java))
+        }
+
+        val aboutButton = Button(this).apply {
+            text = getString(R.string.ui_open_about)
+        }
+        aboutButton.setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
+
         val menuButton = Button(this).apply {
             text = getString(R.string.ui_open_menu)
         }
@@ -109,6 +123,8 @@ class MainActivity : AppCompatActivity() {
             addView(menuButton)
             addView(nvdaSettingsButton)
             addView(preferencesButton)
+            addView(advancedButton)
+            addView(aboutButton)
             addView(saveButton)
         }
 

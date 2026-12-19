@@ -107,6 +107,7 @@ internal class GestureEngine(
             )
             return trapped
         }
+        if (AdvancedPrefs.vibration(service)) AdvancedPrefs.vibrate(service)
         val done = perform(commandId)
         DiagnosticLog.add(
             "gesture " + GestureCatalog.gestureTitle(gestureId, service) + " -> " + commandId + " done=" + done,

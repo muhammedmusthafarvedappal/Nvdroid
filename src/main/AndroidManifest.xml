@@ -51,6 +51,16 @@
             android:label="@string/language_title" />
 
         <activity
+            android:name="AdvancedSettingsActivity"
+            android:exported="false"
+            android:label="@string/advanced_title" />
+
+        <activity
+            android:name="AboutActivity"
+            android:exported="false"
+            android:label="@string/about_title" />
+
+        <activity
             android:name="SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />

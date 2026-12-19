@@ -583,6 +583,11 @@ def get_settings():
 		values["trapNonCommandGestures"] = bool(vb["trapNonCommandGestures"])
 		values["enableOnPageLoad"] = bool(vb["enableOnPageLoad"])
 		values["reportLayoutTables"] = bool(config.conf["documentFormatting"]["includeLayoutTables"])
+		audio = config.conf["audio"]
+		values["soundVolume"] = int(audio["soundVolume"])
+		values["soundVolumeFollowsVoice"] = bool(audio["soundVolumeFollowsVoice"])
+		values["audioDuckingMode"] = int(audio["audioDuckingMode"])
+		values["audioAwakeTime"] = int(audio["audioAwakeTime"])
 		docnav = config.conf["documentNavigation"]
 		values["paragraphStyle"] = _feature_flag_name(docnav["paragraphStyle"])
 		values["wordSegmentationStandard"] = _feature_flag_name(
@@ -742,6 +747,32 @@ def set_setting(name, value):
 			if choice not in ("default", "auto", "chinese", "icu", "uniscribe"):
 				return "unknown word segmentation standard: " + choice
 			config.conf["documentNavigation"]["wordSegmentationStandard"] = choice
+		elif name == "soundVolume":
+			try:
+				volume = int(value)
+			except Exception:
+				return "bad sound volume: " + repr(value)
+			if volume < 0 or volume > 100:
+				return "sound volume must be 0..100: " + repr(value)
+			config.conf["audio"]["soundVolume"] = volume
+		elif name == "soundVolumeFollowsVoice":
+			config.conf["audio"]["soundVolumeFollowsVoice"] = bool(value)
+		elif name == "audioDuckingMode":
+			try:
+				mode = int(value)
+			except Exception:
+				return "bad audio ducking mode: " + repr(value)
+			if mode not in (0, 1, 2):
+				return "audio ducking mode must be 0, 1 or 2: " + repr(value)
+			config.conf["audio"]["audioDuckingMode"] = mode
+		elif name == "audioAwakeTime":
+			try:
+				seconds = int(value)
+			except Exception:
+				return "bad audio awake time: " + repr(value)
+			if seconds < 0 or seconds > 3600:
+				return "audio awake time must be 0..3600: " + repr(value)
+			config.conf["audio"]["audioAwakeTime"] = seconds
 		elif name == "language":
 			return set_language(value)
 		else:

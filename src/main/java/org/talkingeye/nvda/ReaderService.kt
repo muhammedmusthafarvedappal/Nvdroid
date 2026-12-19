@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.BatteryManager
 import android.util.Log
 import android.view.MotionEvent
@@ -32,6 +33,7 @@ class ReaderService : AccessibilityService() {
 
     private var speech: SpeechController? = null
     private var eventQueue: EventQueue? = null
+    private var startupPlayer: MediaPlayer? = null
 
     private val typingTracker = TypingTracker()
 
@@ -102,6 +104,32 @@ class ReaderService : AccessibilityService() {
         ReaderBridge.attach(this)
         gestures = GestureEngine(this, { commandId -> runNvdaCommand(commandId) }) {
             browseBoolean("trapNonCommandGestures", true)
+        }
+        startupFeedback()
+    }
+
+    /** The startup sound and vibration chosen in Advanced settings. */
+    private fun startupFeedback() {
+        if (AdvancedPrefs.startupVibration(this)) {
+            AdvancedPrefs.vibrate(this, 140L)
+        }
+        if (!AdvancedPrefs.startupSound(this)) return
+        try {
+            val player = MediaPlayer.create(this, R.raw.nv_droid_start) ?: return
+            startupPlayer?.release()
+            startupPlayer = player
+            player.setOnCompletionListener { finished ->
+                if (startupPlayer === finished) startupPlayer = null
+                finished.release()
+            }
+            player.setOnErrorListener { failed, _, _ ->
+                if (startupPlayer === failed) startupPlayer = null
+                failed.release()
+                true
+            }
+            player.start()
+        } catch (t: Throwable) {
+            Log.w(TAG, "startup sound failed", t)
         }
     }
 
@@ -203,6 +231,8 @@ class ReaderService : AccessibilityService() {
             return
         }
 
+        if (AdvancedPrefs.exploreVibration(this)) AdvancedPrefs.vibrate(this)
+
         val label = describeNode(target)
 
         // With browse mode disabled on page load, touch exploration only reads what is under the
@@ -270,6 +300,12 @@ class ReaderService : AccessibilityService() {
 
     private fun onWindow(event: AccessibilityEvent) {
         val node = sourceOf(event)
+        val windowPackage = event.packageName?.toString().orEmpty()
+        if (windowPackage.isNotEmpty() && lastWindowPackage != null &&
+            windowPackage != lastWindowPackage && AdvancedPrefs.screenChangeVibration(this)
+        ) {
+            AdvancedPrefs.vibrate(this)
+        }
         val title = firstNonBlank(
             node?.paneTitle?.toString(),
             node?.contentDescription?.toString(),
@@ -1304,6 +1340,8 @@ class ReaderService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        startupPlayer?.release()
+        startupPlayer = null
         eventQueue?.shutdown()
         eventQueue = null
         stopNavigationThread()

@@ -18,6 +18,7 @@ enum class CategoryStatus {
 enum class PanelKind {
     NONE,
     GENERAL,
+    AUDIO,
     SPEECH,
     KEYBOARD,
     BROWSE_MODE,
@@ -45,7 +46,7 @@ data class SettingsCategory(
 /**
  * The 21 categories of NVDA's settings window, in NVDA's own order.
  *
- * General (language), Speech, Keyboard, Browse Mode and Document Navigation are ported.
+ * General (language), Audio, Speech, Keyboard, Browse Mode and Document Navigation are ported.
  * Everything else keeps its place in the list and
  * explains itself with the reason the spec records; no panel is invented for it. The
  * add-on store window is a separate NVDA window, not a settings category, so its category
@@ -84,9 +85,9 @@ object SettingsCatalog {
             "audio",
             R.string.nvda_category_audio,
             "Audio",
-            CategoryStatus.NOT_PORTED,
-            R.string.nvda_reason_audio,
-            PanelKind.NONE,
+            CategoryStatus.PORTED,
+            null,
+            PanelKind.AUDIO,
         ),
         SettingsCategory(
             "privacy_security",
