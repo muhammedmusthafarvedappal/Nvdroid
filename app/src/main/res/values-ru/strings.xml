@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_report_button">Сохранить диагностический отчёт</string>
+    <string name="report_saved">Отчёт сохранён</string>
+    <string name="report_save_failed">Не удалось сохранить отчёт</string>
+    <string name="report_save_unsupported">Устройство не поддерживает окно сохранения</string>
+</resources>

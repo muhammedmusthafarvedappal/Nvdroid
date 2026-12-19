@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_role_button">кнопка</string>
+    <string name="reader_role_checkbox">флажок</string>
+    <string name="reader_role_radio">переключатель</string>
+    <string name="reader_role_switch">переключатель</string>
+    <string name="reader_role_edit">текстовое поле</string>
+    <string name="reader_state_checked">установлен</string>
+    <string name="reader_state_unchecked">не установлен</string>
+    <string name="reader_state_disabled">недоступно</string>
+    <string name="reader_password">Пароль</string>
+    <string name="ui_open_speech_settings">Речь</string>
+    <string name="ui_open_keyboard_settings">Клавиатура</string>
+    <string name="ui_service_on">Экранный диктор работает</string>
+    <string name="ui_service_off">Экранный диктор выключен. Откройте настройки специальных возможностей и включите его.</string>
+    <string name="ui_open_accessibility">Открыть настройки специальных возможностей</string>
+    <string name="ui_save_report">Сохранить диагностический отчёт</string>
+    <string name="ui_accessibility_missing">На этом устройстве нет настроек специальных возможностей</string>
+    <string name="ui_open_language">Язык</string>
+    <string name="language_title">Язык</string>
+    <string name="language_current_suffix"> (текущий)</string>
+    <string name="language_note">Выберите язык интерфейса и озвучивания. По умолчанию английский. Если перевода нет, используется английский.</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_speech_title">Речь</string>
+    <string name="settings_keyboard_title">Клавиатура</string>
+    <string name="settings_ok">ОК</string>
+    <string name="settings_cancel">Отмена</string>
+    <string name="settings_close">Назад</string>
+    <string name="settings_needs_reader">Сначала включите экранный диктор, чтобы настройки работали</string>
+    <string name="settings_reader_off_warning">Экранный диктор сейчас не запущен, поэтому эти настройки не действуют. Сначала включите его в настройках специальных возможностей.</string>
+    <string name="ui_open_gestures">Жесты</string>
+    <string name="ui_open_menu">Меню NVDA</string>
+    <string name="settings_install_yes">Установить</string>
+    <string name="settings_install_no">Отмена</string>
+    <string name="reader_no_element">Нет элемента</string>
+    <string name="reader_no_scroll">Нечего прокручивать</string>
+    <string name="reader_gesture_unavailable">Этот жест здесь недоступен</string>
+    <string name="reader_voice_on">Речь включена</string>
+    <string name="reader_voice_off">Речь выключена</string>
+</resources>

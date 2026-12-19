@@ -46,6 +46,21 @@
         </activity>
 
         <activity
+            android:name="LanguageActivity"
+            android:exported="false"
+            android:label="@string/language_title" />
+
+        <activity
+            android:name="AdvancedSettingsActivity"
+            android:exported="false"
+            android:label="@string/advanced_title" />
+
+        <activity
+            android:name="AboutActivity"
+            android:exported="false"
+            android:label="@string/about_title" />
+
+        <activity
             android:name="SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
@@ -66,6 +81,17 @@
             android:exported="false"
             android:label="@string/nvda_store_title"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+
+        <!-- AppCompat per-app languages: stores the chosen locale and applies it on older
+             Android versions as well as Android 13+. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <service
             android:name="org.talkingeye.nvda.ReaderService"

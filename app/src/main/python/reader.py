@@ -12,11 +12,13 @@ from java import jclass
 SpeechBridge = jclass("org.talkingeye.nvda.SpeechBridge")
 DiagnosticLog = jclass("org.talkingeye.nvda.DiagnosticLog")
 
+import port_i18n
+
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-LOCALE = "ar"
+LOCALE = "en"
 
 lines = []
-_nvda_status = "لم يُجرَّب"
+_nvda_status = None
 _booted = False
 
 
@@ -141,9 +143,24 @@ def _writable_dir():
 	return path
 
 
+def _chosen_language():
+	"""The language the user picked in the app's Language screen, English when none is stored.
+
+	Android stores it in the app's own preferences, and Kotlin and Python read the same file, so
+	the screens and the spoken reader always agree on the language."""
+	try:
+		from com.chaquo.python import Python
+
+		app = Python.getPlatform().getApplication()
+		prefs = app.getSharedPreferences("talkingeye_language", 0)
+		return port_i18n.normalize(prefs.getString("tag", "en"))
+	except Exception:
+		return "en"
+
+
 def _boot():
 	"""Start NVDA's layers in the right order."""
-	global _booted
+	global _booted, LOCALE
 	_install_win_bindings()
 	import nvda_android
 
@@ -168,6 +185,8 @@ def _boot():
 
 	import languageHandler
 
+	LOCALE = _chosen_language()
+	port_i18n.set_language(LOCALE)
 	languageHandler.setLanguage(LOCALE)
 
 	import queueHandler
@@ -320,15 +339,15 @@ def _report():
 		_boot()
 		import languageHandler
 
-		parts.append("لوج NVDA شغال: nvda")
-		parts.append("الترجمة: " + languageHandler.getLanguage())
+		parts.append(port_i18n.t("reader.log_ok"))
+		parts.append(port_i18n.t("reader.translation") % languageHandler.getLanguage())
 		import synthDriverHandler
 
 		synth = synthDriverHandler.getSynth()
-		parts.append("المحرك: " + (synth.name if synth else "مفيش"))
-		parts.append("الكلام: " + _("Speech"))
+		parts.append(port_i18n.t("reader.engine") + " " + (synth.name if synth else port_i18n.t("reader.none")))
+		parts.append(port_i18n.t("reader.speech") + ": " + _("Speech"))
 	except Exception:
-		parts.append("فشل: " + traceback.format_exc().splitlines()[-1])
+		parts.append(port_i18n.t("reader.failed") + " " + traceback.format_exc().splitlines()[-1])
 	_nvda_status = " | ".join(parts)
 	return _nvda_status
 
@@ -500,7 +519,11 @@ def get_settings():
 			values["voice"] = getattr(synth, "voice", "")
 			voices = []
 			try:
-				for identifier, info in synth.availableVoices.items():
+				# The speech settings screen shows every voice of every installed engine, so it
+				# asks for the full list when the driver keeps one ("allVoices"); the rest of the
+				# reader keeps the short current-engine list.
+				full = synth.allVoices() if hasattr(synth, "allVoices") else synth.availableVoices
+				for identifier, info in full.items():
 					voices.append([identifier, info.displayName])
 			except Exception:
 				pass
@@ -544,6 +567,36 @@ def get_settings():
 		import speech_settings
 
 		values.update(speech_settings.describe())
+	except Exception:
+		lines.append("ERROR: " + traceback.format_exc())
+	try:
+		import config
+
+		# NVDA's own browse mode settings, from the [virtualBuffers] section of its config, and the
+		# two document navigation options from [documentNavigation]. The accessibility service reads
+		# them on every window change and focus event, so a change here changes how it reads.
+		values["language"] = port_i18n.get_language()
+		values["languages"] = list(port_i18n.LANGUAGES)
+		vb = config.conf["virtualBuffers"]
+		values["maxLineLength"] = int(vb["maxLineLength"])
+		values["useScreenLayout"] = bool(vb["useScreenLayout"])
+		values["autoSayAllOnPageLoad"] = bool(vb["autoSayAllOnPageLoad"])
+		values["autoPassThroughOnFocusChange"] = bool(vb["autoPassThroughOnFocusChange"])
+		values["autoPassThroughOnCaretMove"] = bool(vb["autoPassThroughOnCaretMove"])
+		values["passThroughAudioIndication"] = bool(vb["passThroughAudioIndication"])
+		values["trapNonCommandGestures"] = bool(vb["trapNonCommandGestures"])
+		values["enableOnPageLoad"] = bool(vb["enableOnPageLoad"])
+		values["reportLayoutTables"] = bool(config.conf["documentFormatting"]["includeLayoutTables"])
+		audio = config.conf["audio"]
+		values["soundVolume"] = int(audio["soundVolume"])
+		values["soundVolumeFollowsVoice"] = bool(audio["soundVolumeFollowsVoice"])
+		values["audioDuckingMode"] = int(audio["audioDuckingMode"])
+		values["audioAwakeTime"] = int(audio["audioAwakeTime"])
+		docnav = config.conf["documentNavigation"]
+		values["paragraphStyle"] = _feature_flag_name(docnav["paragraphStyle"])
+		values["wordSegmentationStandard"] = _feature_flag_name(
+			docnav["wordSegmentationStandard"],
+		)
 	except Exception:
 		lines.append("ERROR: " + traceback.format_exc())
 	return json.dumps(values)
@@ -668,6 +721,64 @@ def set_setting(name, value):
 			result = speech_settings.set_value(name, value)
 			if result != "ok":
 				return result
+		elif name in (
+			"useScreenLayout",
+			"autoSayAllOnPageLoad",
+			"autoPassThroughOnFocusChange",
+			"autoPassThroughOnCaretMove",
+			"passThroughAudioIndication",
+			"trapNonCommandGestures",
+			"enableOnPageLoad",
+		):
+			config.conf["virtualBuffers"][name] = bool(value)
+		elif name == "maxLineLength":
+			try:
+				length = int(value)
+			except Exception:
+				return "bad maximum line length: " + repr(value)
+			if length < 0 or length > 10000:
+				return "maximum line length must be 0..10000: " + repr(value)
+			config.conf["virtualBuffers"]["maxLineLength"] = length
+		elif name == "reportLayoutTables":
+			config.conf["documentFormatting"]["includeLayoutTables"] = bool(value)
+		elif name == "paragraphStyle":
+			choice = str(value).strip().lower()
+			if choice not in ("default", "application", "single_line_break", "multi_line_break"):
+				return "unknown paragraph style: " + choice
+			config.conf["documentNavigation"]["paragraphStyle"] = choice
+		elif name == "wordSegmentationStandard":
+			choice = str(value).strip().lower()
+			if choice not in ("default", "auto", "chinese", "icu", "uniscribe"):
+				return "unknown word segmentation standard: " + choice
+			config.conf["documentNavigation"]["wordSegmentationStandard"] = choice
+		elif name == "soundVolume":
+			try:
+				volume = int(value)
+			except Exception:
+				return "bad sound volume: " + repr(value)
+			if volume < 0 or volume > 100:
+				return "sound volume must be 0..100: " + repr(value)
+			config.conf["audio"]["soundVolume"] = volume
+		elif name == "soundVolumeFollowsVoice":
+			config.conf["audio"]["soundVolumeFollowsVoice"] = bool(value)
+		elif name == "audioDuckingMode":
+			try:
+				mode = int(value)
+			except Exception:
+				return "bad audio ducking mode: " + repr(value)
+			if mode not in (0, 1, 2):
+				return "audio ducking mode must be 0, 1 or 2: " + repr(value)
+			config.conf["audio"]["audioDuckingMode"] = mode
+		elif name == "audioAwakeTime":
+			try:
+				seconds = int(value)
+			except Exception:
+				return "bad audio awake time: " + repr(value)
+			if seconds < 0 or seconds > 3600:
+				return "audio awake time must be 0..3600: " + repr(value)
+			config.conf["audio"]["audioAwakeTime"] = seconds
+		elif name == "language":
+			return set_language(value)
 		else:
 			return "unknown setting: " + str(name)
 		config.conf.save()
@@ -676,6 +787,64 @@ def set_setting(name, value):
 	except Exception:
 		_log("set_setting(%s=%r) failed: %s" % (name, value, traceback.format_exc()))
 		return "ERROR: " + traceback.format_exc()
+
+
+def get_language():
+	"""The language code the app speaks and shows, English by default."""
+	return port_i18n.get_language()
+
+
+def set_language(tag):
+	"""Switch language everywhere: the port's own strings, NVDA's translation and the speech language.
+
+	The choice is saved to the same preferences the Language screen writes, so a restart keeps it."""
+	global LOCALE
+	code = port_i18n.normalize(tag)
+	LOCALE = code
+	port_i18n.set_language(code)
+	try:
+		import languageHandler
+
+		languageHandler.setLanguage(code)
+	except Exception:
+		_log("set_language: languageHandler failed: " + traceback.format_exc())
+	try:
+		from com.chaquo.python import Python
+
+		app = Python.getPlatform().getApplication()
+		prefs = app.getSharedPreferences("talkingeye_language", 0)
+		prefs.edit().putString("tag", code).apply()
+	except Exception:
+		_log("set_language: saving preference failed: " + traceback.format_exc())
+	return "ok"
+
+
+def get_browse_settings():
+	"""The browse mode and document navigation settings, for the accessibility service."""
+	keys = (
+		"maxLineLength",
+		"useScreenLayout",
+		"reportLayoutTables",
+		"autoSayAllOnPageLoad",
+		"autoPassThroughOnFocusChange",
+		"autoPassThroughOnCaretMove",
+		"passThroughAudioIndication",
+		"trapNonCommandGestures",
+		"enableOnPageLoad",
+		"paragraphStyle",
+		"wordSegmentationStandard",
+		"language",
+	)
+	try:
+		values = json.loads(get_settings())
+	except Exception:
+		return json.dumps({})
+	return json.dumps({key: values.get(key) for key in keys})
+
+
+def get_port_strings():
+	"""The port's own strings in the current language, for Kotlin screens."""
+	return port_i18n.catalog()
 
 
 def cycle_speech_mode(forward=True):
@@ -868,12 +1037,12 @@ def say_all(items):
 		pieces = items if isinstance(items, (list, tuple)) else json.loads(items)
 	except Exception:
 		_log("say_all: unreadable list: " + traceback.format_exc())
-		return "قائمة القراءة غير صالحة"
+		return port_i18n.t("reader.say_all_bad_list")
 	texts = [str(piece) for piece in pieces if str(piece).strip()]
 	if not texts:
-		return "لا يوجد ما يُقرأ"
+		return port_i18n.t("reader.nothing_to_read")
 	if not _booted:
-		return "قارئ الشاشة لم يُقلع بعد"
+		return port_i18n.t("reader.not_booted")
 
 	_say_all_stop = False
 	_say_all_position = 0
@@ -954,6 +1123,6 @@ def get_addon_errors():
 
 
 def dump():
-	if _nvda_status == "لم يُجرَّب":
+	if _nvda_status is None:
 		_report()
 	return _nvda_status + "\n" + "\n".join(lines[-20:])

@@ -26,6 +26,7 @@ class PreferencesScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        org.talkingeye.nvda.LanguagePrefs.syncOnCreate(this)
         title = getString(R.string.nvda_preferences_title)
 
         val pad = SettingsControls.dp(this, 16)

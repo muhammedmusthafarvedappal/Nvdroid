@@ -18,6 +18,8 @@ class AddonStoreActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        org.talkingeye.nvda.LanguagePrefs.syncOnCreate(this)
+        org.talkingeye.nvda.AddonStore.attach(this)
         title = getString(R.string.nvda_store_title)
         screen = AddonStoreScreen(this)
         setContentView(screen.createView())

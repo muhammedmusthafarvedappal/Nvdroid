@@ -6,10 +6,13 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import android.provider.Settings
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.BatteryManager
 import android.util.Log
 import android.view.MotionEvent
@@ -18,6 +21,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import com.chaquo.python.Python
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,6 +35,17 @@ class ReaderService : AccessibilityService() {
 
     private var speech: SpeechController? = null
     private var eventQueue: EventQueue? = null
+    /** The NVDA start earcon, held so real speech can cut it off. */
+    private var startSound: MediaPlayer? = null
+
+    /** The NVDA exit earcon, held so it is not released before it has been heard. */
+    private var exitSoundPlayer: MediaPlayer? = null
+
+    /** Set once the exit earcon has been decided, so unbind and destroy do not both play it. */
+    private var exitCueDone = false
+
+    /** When the start earcon last played, so a system rebind does not replay it. */
+    private var lastStartSoundAt = 0L
 
     private val typingTracker = TypingTracker()
 
@@ -56,6 +71,16 @@ class ReaderService : AccessibilityService() {
     @Volatile
     private var lastAt = 0L
 
+    /** Browse-mode settings from NVDA's [virtualBuffers] section, refreshed from Python. */
+    @Volatile
+    private var browse: JSONObject? = null
+    private var browseAt = 0L
+
+    /** True while automatic pass-through has put the reader in focus mode. */
+    @Volatile
+    private var focusMode = false
+    private var lastWindowPackage: String? = null
+
     private val eventCounts = HashMap<String, Int>()
 
     override fun onServiceConnected() {
@@ -77,6 +102,8 @@ class ReaderService : AccessibilityService() {
         } catch (t: Throwable) {
             Log.e(TAG, "python start failed", t)
         }
+        LanguagePrefs.syncPython(LanguagePrefs.current(this))
+        reloadBrowseSettings()
 
         eventQueue?.shutdown()
         eventQueue = EventQueue(consumer = ::handleEvent)
@@ -87,7 +114,116 @@ class ReaderService : AccessibilityService() {
 
         ring = SettingsRing(this) { text -> speak(text) }
         ReaderBridge.attach(this)
-        gestures = GestureEngine(this) { commandId -> runNvdaCommand(commandId) }
+        gestures = GestureEngine(this, { commandId -> runNvdaCommand(commandId) }) {
+            browseBoolean("trapNonCommandGestures", true)
+        }
+        startupFeedback()
+    }
+
+    /** The startup sound and vibration chosen in Advanced settings. */
+    private fun startupFeedback() {
+        if (AdvancedPrefs.startupVibration(this)) {
+            AdvancedPrefs.vibrate(this, 140L)
+        }
+        if (AdvancedPrefs.startupSound(this)) playStartSound()
+    }
+
+    /**
+     * NVDA's start earcon, the moment the reader is switched on. The sound is decoded by the
+     * audio hardware, so it plays before any engine or interpreter exists.
+     */
+    private fun playStartSound() {
+        val now = SystemClock.elapsedRealtime()
+        val sinceLast = now - lastStartSoundAt
+        // The system also rebinds this service on its own, for instance after a crash. That is
+        // not the user switching the reader on, so a start this close to the previous one stays
+        // quiet.
+        if (sinceLast < SOUND_DEBOUNCE_MS) {
+            DiagnosticLog.add("start sound skipped: service restarted " + sinceLast + "ms after the last start")
+            return
+        }
+        lastStartSoundAt = now
+        startSound = playEarcon(R.raw.nvda_start, "start")
+        DiagnosticLog.add("start sound played")
+    }
+
+    /**
+     * NVDA's exit earcon. Only a real stop earns it: the service is also destroyed when the
+     * system recycles it, and that restart must stay silent.
+     */
+    private fun playExitSound(reason: String) {
+        if (exitCueDone) return
+        exitCueDone = true
+        if (!AdvancedPrefs.exitSound(this)) return
+        stopStartSound()
+        exitSoundPlayer = playEarcon(R.raw.nvda_exit, "exit")
+        DiagnosticLog.add("exit sound played (" + reason + ")")
+    }
+
+    /**
+     * One NVDA earcon, on the same audio usage as the reader's speech so it follows the reader's
+     * own volume rather than the ringtone.
+     */
+    private fun playEarcon(resId: Int, name: String): MediaPlayer? {
+        var player: MediaPlayer? = null
+        try {
+            player = MediaPlayer.create(this, resId)
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player.setOnCompletionListener { done ->
+                try {
+                    done.release()
+                } catch (t: Throwable) {
+                }
+                if (startSound === done) startSound = null
+                if (exitSoundPlayer === done) exitSoundPlayer = null
+            }
+            player.start()
+        } catch (t: Throwable) {
+            Log.w(TAG, name + " sound failed", t)
+            DiagnosticLog.add(name + " sound failed: " + t)
+            try {
+                player?.release()
+            } catch (x: Throwable) {
+            }
+            player = null
+        }
+        return player
+    }
+
+    /** The start earcon must never talk over the first thing the reader says. */
+    private fun stopStartSound() {
+        val player = startSound ?: return
+        startSound = null
+        try {
+            if (player.isPlaying) player.stop()
+            player.release()
+        } catch (t: Throwable) {
+        }
+    }
+
+    /**
+     * True while the user still has this reader switched on. The setting is written before the
+     * service is unbound, so it already tells the truth by the time unbind and destroy run.
+     */
+    private fun isReaderEnabled(): Boolean = try {
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        )
+        if (enabled == null) {
+            true
+        } else {
+            val full = packageName + "/" + ReaderService::class.java.name
+            val short = packageName + "/." + ReaderService::class.java.simpleName
+            enabled.split(':').any { it.equals(full, true) || it.equals(short, true) }
+        }
+    } catch (t: Throwable) {
+        true
     }
 
     private fun startNavigationThread() {
@@ -110,6 +246,30 @@ class ReaderService : AccessibilityService() {
         info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         serviceInfo = info
     }
+
+    /** Read NVDA's browse-mode settings from Python, keeping the last good copy on failure. */
+    private fun reloadBrowseSettings() {
+        try {
+            val json = Python.getInstance().getModule("reader")
+                .callAttr("get_browse_settings").toString()
+            browse = JSONObject(json)
+        } catch (t: Throwable) {
+            Log.w(TAG, "browse settings unavailable", t)
+        }
+        browseAt = SystemClock.uptimeMillis()
+    }
+
+    private fun browse(): JSONObject {
+        val now = SystemClock.uptimeMillis()
+        if (browse == null || now - browseAt > BROWSE_REFRESH_MS) reloadBrowseSettings()
+        return browse ?: JSONObject()
+    }
+
+    private fun browseBoolean(key: String, fallback: Boolean): Boolean =
+        try { browse().optBoolean(key, fallback) } catch (t: Throwable) { fallback }
+
+    private fun browseInt(key: String, fallback: Int): Int =
+        try { browse().optInt(key, fallback) } catch (t: Throwable) { fallback }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
@@ -164,7 +324,17 @@ class ReaderService : AccessibilityService() {
             return
         }
 
+        if (AdvancedPrefs.exploreVibration(this)) AdvancedPrefs.vibrate(this)
+
         val label = describeNode(target)
+
+        // With browse mode disabled on page load, touch exploration only reads what is under the
+        // finger and leaves accessibility focus alone.
+        if (!browseBoolean("enableOnPageLoad", true)) {
+            Log.i(TAG, "event hoverEnter [" + classNameOf(target) + "] -> " + label + " (browse mode off)")
+            speak(label)
+            return
+        }
 
         if (target.isAccessibilityFocused) {
             Log.i(TAG, "event hoverEnter [" + classNameOf(target) + "] -> " + label + " (already focused)")
@@ -195,12 +365,40 @@ class ReaderService : AccessibilityService() {
         }
 
         val label = describeNode(node)
-        Log.i(TAG, "event accessibilityFocused [" + classNameOf(node) + "] -> " + label)
-        speak(label)
+        val indication = updateFocusMode(node)
+        val spoken = if (indication != null) label + SEPARATOR + indication else label
+        Log.i(TAG, "event accessibilityFocused [" + classNameOf(node) + "] -> " + spoken)
+        speak(spoken)
+    }
+
+    /**
+     * NVDA's automatic focus mode: an editable field takes typing, so pass-through turns on when
+     * focus lands on one. Returns the pass-through indication to speak, or null when the mode did
+     * not change or the indication is disabled.
+     */
+    private fun updateFocusMode(node: AccessibilityNodeInfo): String? {
+        val editable = node.isEditable ||
+            (node.className?.toString()?.contains("EditText") == true)
+        val browseOn = browseBoolean("enableOnPageLoad", true)
+        val autoFocus = editable && (
+            browseBoolean("autoPassThroughOnFocusChange", true) ||
+                browseBoolean("autoPassThroughOnCaretMove", false)
+            )
+        val newMode = !browseOn || autoFocus
+        if (newMode == focusMode) return null
+        focusMode = newMode
+        if (!browseBoolean("passThroughAudioIndication", true)) return null
+        return getString(if (focusMode) R.string.reader_focus_mode else R.string.reader_browse_mode)
     }
 
     private fun onWindow(event: AccessibilityEvent) {
         val node = sourceOf(event)
+        val windowPackage = event.packageName?.toString().orEmpty()
+        if (windowPackage.isNotEmpty() && lastWindowPackage != null &&
+            windowPackage != lastWindowPackage && AdvancedPrefs.screenChangeVibration(this)
+        ) {
+            AdvancedPrefs.vibrate(this)
+        }
         val title = firstNonBlank(
             node?.paneTitle?.toString(),
             node?.contentDescription?.toString(),
@@ -213,12 +411,23 @@ class ReaderService : AccessibilityService() {
         val text = firstNonBlank(body, title) ?: return
         Log.i(TAG, "event windowStateChanged [" + (node?.let { classNameOf(it) } ?: "none") + "] -> " + text)
         speak(text)
+
+        val packageName = event.packageName?.toString().orEmpty()
+        val isInputMethod = packageName.contains("inputmethod", ignoreCase = true) ||
+            (node?.className?.toString()?.contains("InputMethod", ignoreCase = true) == true)
+        if (!isInputMethod && packageName.isNotEmpty() && packageName != lastWindowPackage &&
+            browseBoolean("enableOnPageLoad", true) &&
+            browseBoolean("autoSayAllOnPageLoad", true)
+        ) {
+            startSayAll(fromStart = true)
+        }
+        if (!isInputMethod && packageName.isNotEmpty()) lastWindowPackage = packageName
     }
 
     /**
      * Every gesture goes through the assignment the user made, the way TalkBack does it.
-     * The defaults are TalkBack's own defaults, so out of the box a swipe right is previous and a
-     * swipe left is next, as before.
+     * The defaults are TalkBack's own defaults, so out of the box a swipe right is next and a
+     * swipe left is previous.
      */
     override fun onGesture(gestureId: Int): Boolean {
         Log.i(TAG, "gesture id=" + gestureId)
@@ -230,8 +439,11 @@ class ReaderService : AccessibilityService() {
     }
 
     /**
-     * Raw touches, used for the two-direction swipes. Android only delivers these from 14 (API 34);
-     * on older versions the gestures Android itself recognises still arrive through onGesture.
+     * Raw touches, used on Android 14 and newer as a backup for the gestures the platform
+     * recogniser missed (two-direction and angle swipes, straight swipes, the three-finger tap).
+     * On Android 10 through 13 this callback is never called; there every gesture arrives through
+     * onGesture, which has carried the one-finger, multi-finger and two-direction ids since
+     * Android 4.1.
      */
     override fun onMotionEvent(event: MotionEvent) {
         gestures?.onTouchEvent(event)
@@ -337,8 +549,10 @@ class ReaderService : AccessibilityService() {
             "OPEN_NVDA_MENU" -> openNvdaMenu()
             "SELECT_NEXT_SETTING" -> ring?.next()
             "SELECT_PREVIOUS_SETTING" -> ring?.previous()
-            "SELECTED_SETTING_NEXT_ACTION" -> ring?.change(true)
-            "SELECTED_SETTING_PREVIOUS_ACTION" -> ring?.change(false)
+            "SELECTED_SETTING_NEXT_ACTION" ->
+                if (ring?.hasSelection == true) ring?.change(true) else moveFocus(true)
+            "SELECTED_SETTING_PREVIOUS_ACTION" ->
+                if (ring?.hasSelection == true) ring?.change(false) else moveFocus(false)
             "ANNOUNCE_CURRENT_TIME_AND_DATE" -> say(clockText())
             "ANNOUNCE_BATTERY_STATE" -> say(batteryText())
             "REPORT_FOCUS" -> {
@@ -434,10 +648,11 @@ class ReaderService : AccessibilityService() {
             focusIndex >= 0 -> focusIndex
             else -> 0
         }
+        val maxLine = browseInt("maxLineLength", 100)
         val pieces = ArrayList<String>()
         for (index in start until items.size) {
             val text = describeNode(items[index])
-            if (text.isNotBlank()) pieces.add(text)
+            if (text.isNotBlank()) pieces.add(wrapLine(text, maxLine))
         }
         if (pieces.isEmpty()) {
             say(NO_ELEMENT)
@@ -460,10 +675,11 @@ class ReaderService : AccessibilityService() {
     /** The text on screen in reading order, for the review cursor and say all. */
     fun reviewContentJson(): String {
         val items = collectItems()
+        val maxLine = browseInt("maxLineLength", 100)
         val texts = ArrayList<String>(items.size)
         for (item in items) {
             val text = describeNode(item)
-            if (text.isNotBlank()) texts.add(text)
+            if (text.isNotBlank()) texts.add(wrapLine(text, maxLine))
         }
         return org.json.JSONArray(texts).toString()
     }
@@ -581,7 +797,8 @@ class ReaderService : AccessibilityService() {
     }
 
     private fun clockText(): String {
-        val format = SimpleDateFormat("EEEE d MMMM yyyy HH:mm", Locale("ar"))
+        val locale = resources.configuration.locales[0]
+        val format = SimpleDateFormat("EEEE d MMMM yyyy HH:mm", locale)
         return TIME + ": " + format.format(Date())
     }
 
@@ -682,13 +899,60 @@ class ReaderService : AccessibilityService() {
     }
 
     private fun collectItems(): List<AccessibilityNodeInfo> {
-        val items = ArrayList<AccessibilityNodeInfo>()
+        val result = ArrayList<AccessibilityNodeInfo>()
         val budget = intArrayOf(0)
+        val screenLayout = browseBoolean("useScreenLayout", true)
         for (window in safeWindows()) {
             val root = window.root ?: continue
+            val items = ArrayList<AccessibilityNodeInfo>()
             collect(root, items, false, 0, budget)
+            if (screenLayout && items.size > 1) sortByScreenLayout(items)
+            result.addAll(items)
         }
-        return items
+        return result
+    }
+
+    /** NVDA's "use screen layout": reading order follows where elements sit on the screen. */
+    private fun sortByScreenLayout(items: MutableList<AccessibilityNodeInfo>) {
+        val bounds = HashMap<AccessibilityNodeInfo, Rect>(items.size)
+        for (node in items) {
+            val rect = Rect()
+            try {
+                node.getBoundsInScreen(rect)
+            } catch (t: Throwable) {
+                rect.setEmpty()
+            }
+            bounds[node] = rect
+        }
+        items.sortWith { first, second ->
+            val a = bounds[first] ?: return@sortWith 0
+            val b = bounds[second] ?: return@sortWith 0
+            when {
+                a.top != b.top -> a.top.compareTo(b.top)
+                a.left != b.left -> a.left.compareTo(b.left)
+                else -> a.bottom.compareTo(b.bottom)
+            }
+        }
+    }
+
+    /** Break a long text into lines of at most [max] characters, as NVDA's max line length does. */
+    private fun wrapLine(text: String, max: Int): String {
+        if (max <= 0 || text.length <= max) return text
+        val out = StringBuilder(text.length + 8)
+        var lineLength = 0
+        for (word in text.split(" ")) {
+            if (lineLength > 0 && lineLength + 1 + word.length > max) {
+                out.append('\n')
+                lineLength = 0
+            }
+            if (lineLength > 0) {
+                out.append(' ')
+                lineLength++
+            }
+            out.append(word)
+            lineLength += word.length
+        }
+        return out.toString()
     }
 
     private fun collect(
@@ -806,6 +1070,18 @@ class ReaderService : AccessibilityService() {
         if (node.isPassword) return
         val content = nodeText(node) ?: return
 
+        // Automatic pass-through on caret movement: moving the caret inside an editable field
+        // turns focus mode on for the same field.
+        if (!focusMode && node.isEditable && browseBoolean("enableOnPageLoad", true) &&
+            browseBoolean("autoPassThroughOnCaretMove", false)
+        ) {
+            val indication = updateFocusMode(node)
+            if (indication != null) {
+                say(indication)
+                return
+            }
+        }
+
         var start = event.fromIndex
         var end = event.toIndex
         if (start < 0 || end < 0) {
@@ -898,6 +1174,7 @@ class ReaderService : AccessibilityService() {
         lastSpoken = text
         if (!voiceFeedback) return
         if (isRepeat(text)) return
+        stopStartSound()
 
         // A new element interrupts whatever is still being spoken: the finger must win.
         try {
@@ -1161,7 +1438,22 @@ class ReaderService : AccessibilityService() {
         }
     }
 
+    /**
+     * Android unbinds the service both when the user switches the reader off and when the system
+     * recycles it. The exit earcon belongs to the first case only.
+     */
+    override fun onUnbind(intent: Intent?): Boolean {
+        val enabled = isReaderEnabled()
+        DiagnosticLog.add(
+            "unbind: reader " + (if (enabled) "still enabled, so no exit sound" else "switched off")
+        )
+        if (!enabled) playExitSound("unbound")
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
+        if (!isReaderEnabled()) playExitSound("destroyed")
+        stopStartSound()
         eventQueue?.shutdown()
         eventQueue = null
         stopNavigationThread()
@@ -1172,6 +1464,19 @@ class ReaderService : AccessibilityService() {
         speech = null
         super.onDestroy()
     }
+
+    // What a gesture says when it has nothing to report, in the app language.
+    private val SEPARATOR: String get() = getString(R.string.reader_separator)
+    private val NO_ELEMENT: String get() = getString(R.string.reader_no_element)
+    private val NO_SCROLL: String get() = getString(R.string.reader_no_scroll)
+    private val UNAVAILABLE: String get() = getString(R.string.reader_gesture_unavailable)
+    private val VOICE_ON: String get() = getString(R.string.reader_voice_on)
+    private val VOICE_OFF: String get() = getString(R.string.reader_voice_off)
+    private val PAUSED: String get() = getString(R.string.reader_paused)
+    private val RESUMED: String get() = getString(R.string.reader_resumed)
+    private val VOLUME: String get() = getString(R.string.reader_volume)
+    private val TIME: String get() = getString(R.string.reader_time)
+    private val BATTERY: String get() = getString(R.string.reader_battery)
 
     private companion object {
         // Same tag as SpeechController so both kinds of line reach the same log report.
@@ -1190,7 +1495,6 @@ class ReaderService : AccessibilityService() {
             "SCROLL_RIGHT",
         )
 
-        const val SEPARATOR = "، "
         const val MAX_ANNOUNCEMENT = 200
         const val MAX_DIALOG_CHARS = 400
         const val MAX_TYPING_ECHO = 200
@@ -1201,19 +1505,10 @@ class ReaderService : AccessibilityService() {
         const val MAX_CLIMB = 6
         const val REPEAT_WINDOW_MS = 300L
         const val SCROLL_SETTLE_MS = 150L
+        const val SOUND_DEBOUNCE_MS = 2000L
         const val STATUS_BAR_DIVISOR = 8
 
-        // What a gesture says when it has nothing to report.
-        const val NO_ELEMENT = "لا يوجد عنصر"
-        const val NO_SCROLL = "لا يوجد ما يمكن تمريره"
-        const val UNAVAILABLE = "هذه الإيماءة غير متاحة هنا"
-        const val VOICE_ON = "النُطق مُفعَّل"
-        const val VOICE_OFF = "النُطق متوقف"
-        const val PAUSED = "تم إيقاف النُطق مؤقتاً"
-        const val RESUMED = "تم استئناف النُطق"
-        const val VOLUME = "مستوى الصوت"
-        const val TIME = "الوقت والتاريخ"
-        const val BATTERY = "البطارية"
+        const val BROWSE_REFRESH_MS = 1000L
 
         val HANDLED_TYPES = intArrayOf(
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER,

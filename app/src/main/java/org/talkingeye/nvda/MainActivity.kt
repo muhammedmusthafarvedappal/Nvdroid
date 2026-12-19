@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LanguagePrefs.syncOnCreate(this)
 
         state = TextView(this).apply {
             textSize = 20f
@@ -63,6 +64,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, NvdaSettingsActivity::class.java))
         }
 
+        val languageButton = Button(this).apply {
+            text = getString(R.string.ui_open_language)
+        }
+        languageButton.setOnClickListener {
+            startActivity(Intent(this, LanguageActivity::class.java))
+        }
+
         val preferencesButton = Button(this).apply {
             text = getString(R.string.nvda_preferences_title)
         }
@@ -75,6 +83,20 @@ class MainActivity : AppCompatActivity() {
         }
         gesturesButton.setOnClickListener {
             openSettings(SettingsActivity.SECTION_GESTURES)
+        }
+
+        val advancedButton = Button(this).apply {
+            text = getString(R.string.ui_open_advanced)
+        }
+        advancedButton.setOnClickListener {
+            startActivity(Intent(this, AdvancedSettingsActivity::class.java))
+        }
+
+        val aboutButton = Button(this).apply {
+            text = getString(R.string.ui_open_about)
+        }
+        aboutButton.setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
         }
 
         val menuButton = Button(this).apply {
@@ -97,9 +119,12 @@ class MainActivity : AppCompatActivity() {
             addView(speechButton)
             addView(keyboardButton)
             addView(gesturesButton)
+            addView(languageButton)
             addView(menuButton)
             addView(nvdaSettingsButton)
             addView(preferencesButton)
+            addView(advancedButton)
+            addView(aboutButton)
             addView(saveButton)
         }
 

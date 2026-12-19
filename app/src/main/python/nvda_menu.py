@@ -1,62 +1,48 @@
 """NVDA's own menu, as this port can offer it.
 
-The structure and every name come from NVDA: the main menu holds تفضيلات, أدوات and مساعدة, the
+The structure and every name come from NVDA: the main menu holds Preferences, Tools and Help, the
 preferences hold NVDA's settings categories, the tools hold NVDA's tools, and the help holds
-NVDA's help items. Anything NVDA has that this port cannot do is listed with the reason instead
+NVDA's help items. The names are translated by port_i18n into the chosen language. Anything NVDA has that this port cannot do is listed with the reason instead
 of being dropped, so the menu never pretends.
 """
 
 import json
 
+import port_i18n
+
 # Every item: id, title, depth, kind, target, reason.
 # kind is one of: section (open a screen here), command (run a command), info (speak something),
 # unavailable (say why), header (a group title).
 ITEMS = [
-	("menu", "قائمة NVDA", 0, "header", "", ""),
-
-	("preferences", "تفضيلات", 1, "header", "preferences", ""),
-	("settings_speech", "النُطق", 2, "section", "settings_speech", ""),
-	("settings_gestures", "تخصيص اختصارات NVDA", 2, "section", "gestures", ""),
-	("settings_keyboard", "لوحة المفاتيح", 2, "section", "settings_keyboard", ""),
-	("settings_general", "عام", 2, "unavailable", "",
-		"لا توجد إعدادات عامة في هذا المنفذ بعد: NVDA فيها اللغة وحفظ الإعدادات عند الخروج، ولا معنى لها هنا"),
-	("settings_braille", "الخط البارز Braille", 2, "unavailable", "",
-		"لا يوجد دعم برايل في هذا المنفذ"),
-	("settings_mouse", "الفأرة", 2, "unavailable", "",
-		"لا فأرة في أندرويد، واللمس يعالجه قارئ الشاشة نفسه"),
-	("settings_review", "مؤشّر الاستعراض", 2, "unavailable", "",
-		"مؤشّر استعراض NVDA لم يُنقل؛ التنقل هنا على شجرة إمكانية الوصول في أندرويد"),
-	("settings_object", "عرض الكائن", 2, "unavailable", "",
-		"إعدادات عرض الكائن تخصّ ما ينطقه NVDA عن الأدوار والحالات، ولم تُنقل بعد"),
-	("settings_browse", "نمط التصفح", 2, "unavailable", "",
-		"نمط التصفح خاص بمتصفحات الويب على الحاسوب، ولا مقابل له هنا"),
-	("settings_formatting", "تنسيق المستند", 2, "unavailable", "",
-		"الإعلان عن التنسيق يحتاج مستندات مكتبية، وهي خارج نطاق هذا المنفذ"),
-	("settings_audio", "الصوت", 2, "unavailable", "",
-		"خفض الأصوات الأخرى عند النُطق غير منقول؛ مخرج الصوت هنا مباشر إلى AudioTrack"),
-	("settings_touch", "التفاعل باللمس", 2, "unavailable", "",
-		"التفاعل باللمس هنا هو تفاعل أندرويد نفسه، وإعداداته في إعدادات إمكانية الوصول"),
-	("settings_advanced", "متقدم", 2, "unavailable", "",
-		"الإعدادات المتقدمة في NVDA تخصّ التصحيح والتجارب، ولم تُنقل"),
-	("settings_addonstore", "مستودع الإضافات", 2, "section", "store", ""),
-
-	("tools", "أدوات", 1, "header", "", ""),
-	("tools_log", "سجل التقارير", 2, "section", "report", ""),
-	("tools_exportlog", "تصدير السجل", 2, "command", "EXPORT_LOG", ""),
-	("tools_addons", "مدير الإضافات", 2, "section", "addons", ""),
-	("tools_saveconfig", "حفظ التعديلات", 2, "command", "SAVE_CONFIGURATION", ""),
-	("tools_braillekb", "لوحة مفاتيح برايل", 2, "unavailable", "", "لا يوجد دعم برايل في هذا المنفذ"),
-	("tools_portable", "إنشاء نسخة محمولة", 2, "unavailable", "",
-		"النسخة المحمولة خاصة بـ NVDA على ويندوز، ولا مقابل لها في تطبيق أندرويد"),
-	("tools_exit", "الخروج من البرنامج", 2, "unavailable", "",
-		"لا يخرج التطبيق نفسه؛ أوقف قارئ الشاشة من إعدادات إمكانية الوصول"),
-
-	("help", "مساعدة", 1, "header", "", ""),
-	("help_guide", "دليل الاستخدام", 2, "unavailable", "",
-		"دليل الاستخدام ملف صفحات على الحاسوب، ولم يُضمَّن في التطبيق"),
-	("help_commands", "قائمة مفاتيح الاختصار", 2, "section", "gestures", ""),
-	("help_whatsnew", "سجلّ المستجدات", 2, "unavailable", "", "لم يُضمَّن سجلّ المستجدات في التطبيق"),
-	("help_about", "نبذة عن البرنامج", 2, "info", "about", ""),
+	('menu', 'NVDA menu', 0, 'header', '', ''),
+	('preferences', 'Preferences', 1, 'header', 'preferences', ''),
+	('settings_speech', 'Speech', 2, 'section', 'settings_speech', ''),
+	('settings_gestures', 'Input gestures...', 2, 'section', 'gestures', ''),
+	('settings_keyboard', 'Keyboard', 2, 'section', 'settings_keyboard', ''),
+	('settings_general', 'General', 2, 'section', 'settings_general', ''),
+	('settings_braille', 'Braille', 2, 'unavailable', '', ''),
+	('settings_mouse', 'Mouse', 2, 'unavailable', '', ''),
+	('settings_review', 'Review Cursor', 2, 'unavailable', '', ''),
+	('settings_object', 'Object Presentation', 2, 'unavailable', '', ''),
+	('settings_browse', 'Browse Mode', 2, 'section', 'settings_browse', ''),
+	('settings_formatting', 'Document Formatting', 2, 'unavailable', '', ''),
+	('settings_audio', 'Audio', 2, 'unavailable', '', ''),
+	('settings_touch', 'Touch Interaction', 2, 'unavailable', '', ''),
+	('settings_advanced', 'Advanced', 2, 'unavailable', '', ''),
+	('settings_addonstore', 'Add-on Store...', 2, 'section', 'store', ''),
+	('tools', 'Tools', 1, 'header', '', ''),
+	('tools_log', 'Log Viewer', 2, 'section', 'report', ''),
+	('tools_exportlog', 'Export log', 2, 'command', 'EXPORT_LOG', ''),
+	('tools_addons', 'Manage add-ons', 2, 'section', 'addons', ''),
+	('tools_saveconfig', 'Save configuration', 2, 'command', 'SAVE_CONFIGURATION', ''),
+	('tools_braillekb', 'Braille keyboard', 2, 'unavailable', '', ''),
+	('tools_portable', 'Create portable copy', 2, 'unavailable', '', ''),
+	('tools_exit', 'Exit', 2, 'unavailable', '', ''),
+	('help', 'Help', 1, 'header', '', ''),
+	('help_guide', 'User Guide', 2, 'unavailable', '', ''),
+	('help_commands', 'Commands quick reference', 2, 'section', 'gestures', ''),
+	('help_whatsnew', "What's new", 2, 'unavailable', '', ''),
+	('help_about', 'About', 2, 'info', 'about', ''),
 ]
 
 
@@ -64,14 +50,19 @@ def menu():
 	"""The whole menu as a flat list with a depth, so a phone screen can draw it in order."""
 	items = []
 	for identifier, title, depth, kind, target, reason in ITEMS:
+		reason_key = "menureason." + identifier
+		if reason:
+			shown_reason = port_i18n.t(reason_key) if reason_key in port_i18n._EN else reason
+		else:
+			shown_reason = ""
 		items.append(
 			{
 				"id": identifier,
-				"title": title,
+				"title": port_i18n.t("menu." + identifier) or title,
 				"depth": depth,
 				"kind": kind,
 				"target": target,
-				"reason": reason,
+				"reason": shown_reason,
 			},
 		)
 		if identifier == "tools_addons":
@@ -105,8 +96,8 @@ def about():
 	import buildVersion
 
 	parts = [
-		"نبذة عن البرنامج",
-		"إصدار NVDA: " + str(getattr(buildVersion, "version", "?")),
-		"بايثون: " + platform.python_version(),
+		port_i18n.t("menu.help_about"),
+		port_i18n.t("about.nvda_version") % str(getattr(buildVersion, "version", "?")),
+		port_i18n.t("about.python") % platform.python_version(),
 	]
 	return "\n".join(parts)

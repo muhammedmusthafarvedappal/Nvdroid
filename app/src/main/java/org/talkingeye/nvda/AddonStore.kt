@@ -1,5 +1,6 @@
 package org.talkingeye.nvda
 
+import android.content.Context
 import com.chaquo.python.Python
 import org.json.JSONObject
 import java.io.File
@@ -26,6 +27,19 @@ internal object AddonStore {
         Thread(runnable, "addon-store")
     }
 
+    @Volatile
+    private var appContext: Context? = null
+
+    /** Remember the application context so the store can localize its own errors. */
+    fun attach(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    private fun text(resId: Int, vararg args: Any?): String {
+        val context = appContext
+        return if (context != null) context.getString(resId, *args) else resId.toString()
+    }
+
     /** The last compatible catalog, written and read only on the store thread. */
     private var catalog: JSONObject? = null
 
@@ -35,9 +49,12 @@ internal object AddonStore {
     private fun module(name: String) = Python.getInstance().getModule(name)
 
     /** The catalog URL for this build, built by Python from NVDA's own constants. */
-    private fun catalogUrl(channel: String): String = module("addon_store")
-        .callAttr("catalog_url", channel, "ar")
-        .toString()
+    private fun catalogUrl(channel: String): String {
+        val language = appContext?.let { LanguagePrefs.current(it) } ?: LanguagePrefs.DEFAULT
+        return module("addon_store")
+            .callAttr("catalog_url", channel, language)
+            .toString()
+    }
 
     /**
      * Fetch and parse one channel's catalog, blocking. The caller is already on the store thread.
@@ -61,7 +78,7 @@ internal object AddonStore {
             }
             val code = connection.responseCode
             if (code != HttpURLConnection.HTTP_OK) {
-                null to ("الخادم ردّ بالرمز " + code)
+                null to text(R.string.store_server_error, code)
             } else {
                 val text = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 val parsed = module("addon_store")
@@ -169,7 +186,7 @@ internal object AddonStore {
                 }
                 val code = connection.responseCode
                 if (code != HttpURLConnection.HTTP_OK) {
-                    error = "تعذّر تنزيل الإضافة، الخادم ردّ بالرمز " + code
+                    error = text(R.string.store_server_error, code)
                 } else {
                     connection.inputStream.use { input ->
                         destination.outputStream().use { output -> input.copyTo(output, 65536) }
@@ -180,7 +197,7 @@ internal object AddonStore {
                     if (result != "ok") error = result
                 }
             } catch (problem: Throwable) {
-                error = "تعذّر تنزيل الإضافة: " + problem
+                error = text(R.string.store_download_failed, problem.toString())
             } finally {
                 try {
                     connection?.disconnect()

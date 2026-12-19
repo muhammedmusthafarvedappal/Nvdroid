@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nvda_settings_title">تنظیمات NVDA</string>
+    <string name="nvda_settings_apply">اعمال</string>
+    <string name="nvda_category_general">عمومی</string>
+    <string name="nvda_category_braille">بریل</string>
+    <string name="nvda_category_audio">صدا</string>
+    <string name="nvda_category_privacy_security">حریم خصوصی و امنیت</string>
+    <string name="nvda_category_vision">بینایی</string>
+    <string name="nvda_category_magnifier">ذره‌بین</string>
+    <string name="nvda_category_mouse">ماوس</string>
+    <string name="nvda_category_touch_interaction">تعامل لمسی</string>
+    <string name="nvda_category_review_cursor">مکان‌نمای مرور</string>
+    <string name="nvda_category_object_presentation">نمایش اشیا</string>
+    <string name="nvda_category_input_composition">ترکیب ورودی</string>
+    <string name="nvda_category_browse_mode">حالت مرور</string>
+    <string name="nvda_category_document_formatting">قالب‌بندی سند</string>
+    <string name="nvda_category_document_navigation">پیمایش سند</string>
+    <string name="nvda_category_math">ریاضیات</string>
+    <string name="nvda_category_addon_store">فروشگاه افزونه...</string>
+    <string name="nvda_category_remote_access">دسترسی از راه دور</string>
+    <string name="nvda_category_windows_ocr">Windows OCR</string>
+    <string name="nvda_category_advanced">پیشرفته</string>
+    <string name="nvda_status_not_ported">هنوز منتقل نشده</string>
+    <string name="nvda_status_not_applicable">نامرتبط</string>
+    <string name="nvda_general_language">زبان:</string>
+    <string name="nvda_general_language_hint">زبان نمایش و گفتار برنامه را انتخاب کنید. پیش‌فرض انگلیسی است. هر جا ترجمه موجود نباشد از انگلیسی استفاده می‌شود.</string>
+    <string name="nvda_browse_max_line_length">حداکثر تعداد نویسه در یک خط:</string>
+    <string name="nvda_browse_use_screen_layout">استفاده از چیدمان صفحه</string>
+    <string name="nvda_browse_report_layout_tables">اعلام جدول‌های چیدمان</string>
+    <string name="nvda_browse_auto_say_all">خواندن خودکار همه هنگام بارگذاری صفحه</string>
+    <string name="nvda_browse_auto_focus_focus_changes">حالت تمرکز خودکار هنگام تغییر تمرکز</string>
+    <string name="nvda_browse_auto_focus_caret_move">حالت تمرکز خودکار هنگام حرکت مکان‌نما</string>
+    <string name="nvda_browse_audio_indication">نشانه صوتی حالت‌های تمرکز و مرور</string>
+    <string name="nvda_browse_trap_gestures">جلوگیری از رسیدن حرکات غیرفرمانی به سند</string>
+    <string name="nvda_browse_enable_on_load">فعال کردن حالت مرور هنگام بارگذاری صفحه</string>
+    <string name="nvda_docnav_paragraph_style">سبک بند:</string>
+    <string name="nvda_docnav_paragraph_application">بر عهده برنامه</string>
+    <string name="nvda_docnav_paragraph_single_line">شکست خط واحد</string>
+    <string name="nvda_docnav_paragraph_multi_line">شکست‌های خط چندگانه</string>
+    <string name="nvda_docnav_word_segmentation">استاندارد تقسیم واژه:</string>
+    <string name="nvda_docnav_word_default">پیش‌فرض</string>
+    <string name="nvda_docnav_word_auto">خودکار</string>
+    <string name="nvda_docnav_word_chinese">چینی</string>
+    <string name="nvda_docnav_word_icu">Unicode (ICU)</string>
+    <string name="nvda_docnav_word_uniscribe">قدیمی (Uniscribe)</string>
+</resources>

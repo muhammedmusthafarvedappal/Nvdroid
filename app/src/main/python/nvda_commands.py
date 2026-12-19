@@ -1,7 +1,8 @@
 """The commands a gesture can run, named the way NVDA names them.
 
-The identifiers are internal; every label the user hears comes from NVDA's own Arabic wording
-where NVDA has the command, and from this port's wording in NVDA's register where it does not.
+The identifiers are internal; every label the user hears is translated by port_i18n into the
+chosen language (English by default), from NVDA's own wording where NVDA has the command and
+from this port's wording in NVDA's register where it does not.
 Where the command needs an Android call, the work is done by ReaderBridge on the Kotlin side;
 where NVDA itself can do it, NVDA does it here.
 """
@@ -10,69 +11,72 @@ import json
 import traceback
 
 import _diag
+import port_i18n
 from java import jclass
 
 # id, label, where it comes from ("nvda" or "port"), and what it does on this port.
 COMMANDS = [
-	("PREVIOUS", "تحريك مؤشر NVDA إلى الكائن السابق", "nvda"),
-	("NEXT", "تحريك مؤشر NVDA إلى الكائن التالي", "nvda"),
-	("FIRST_IN_SCREEN", "الانتقال إلى أول عنصر في الشاشة", "port"),
-	("LAST_IN_SCREEN", "الانتقال إلى آخر عنصر في الشاشة", "port"),
-	("PREV_CONTAINER", "الانتقال إلى الحاوية السابقة", "port"),
-	("NEXT_CONTAINER", "الانتقال إلى الحاوية التالية", "port"),
-	("PREVIOUS_WINDOW", "الانتقال إلى النافذة السابقة", "port"),
-	("NEXT_WINDOW", "الانتقال إلى النافذة التالية", "port"),
-	("PERFORM_CLICK", "تنفيذ الإجراء الافتراضي على العنصر الحالي", "nvda"),
-	("PERFORM_DOUBLE_CLICK", "النقر مرتين على العنصر الحالي", "port"),
-	("PERFORM_LONG_CLICK", "النقر المطوّل على العنصر الحالي", "port"),
-	("READ_FROM_TOP", "القراءة المتصلة من الأعلى", "nvda"),
-	("SAY_ALL_FROM_CURRENT", "القراءة المتصلة", "nvda"),
-	("REVIEW_PREV_CHAR", "النقل إلى الحرف السابق في المراجعة", "port"),
-	("REVIEW_NEXT_CHAR", "النقل إلى الحرف التالي في المراجعة", "port"),
-	("REVIEW_PREV_WORD", "النقل إلى الكلمة السابقة في المراجعة", "port"),
-	("REVIEW_NEXT_WORD", "النقل إلى الكلمة التالية في المراجعة", "port"),
-	("REVIEW_PREV_LINE", "النقل إلى السطر السابق في المراجعة", "port"),
-	("REVIEW_NEXT_LINE", "النقل إلى السطر التالي في المراجعة", "port"),
-	("REVIEW_CURRENT_LINE", "الإعلان عن سطر المراجعة الحالي", "port"),
-	("REVIEW_NEXT_MODE", "التبديل إلى وضع المراجعة التالي", "port"),
-	("REVIEW_PREV_MODE", "التبديل إلى وضع المراجعة السابق", "port"),
-	("REPORT_FOCUS", "الإبلاغ عن التركيز الحالي", "nvda"),
-	("READ_CLIPBOARD", "قراءة نص الحافظة", "nvda"),
-	("EXPORT_LOG", "تصدير السجل إلى مجلد التنزيلات", "port"),
-	("COPY_LAST_SPOKEN", "نسخ آخر ما نُطق إلى الحافظة", "nvda"),
-	("READ_CURRENT_LINE", "قراءة السطر الحالي", "nvda"),
-	("READ_SELECTION", "قراءة التحديد الحالي", "nvda"),
-	("READ_FROM_CURRENT", "قراءة العنصر الحالي", "port"),
-	("REPEAT_LAST_PHRASE", "إعادة قراءة آخر رسالة منطوقة", "nvda"),
-	("SPELL_LAST_PHRASE", "تهجئة آخر رسالة منطوقة", "port"),
-	("PAUSE_OR_RESUME_FEEDBACK", "إيقاف النُطق مؤقتاً أو استئنافه", "port"),
-	("CYCLE_SPEECH_MODE", "التنقل بين أوضاع النطق", "nvda"),
-	("TOGGLE_VOICE_FEEDBACK", "تفعيل النُطق أو تعطيله", "port"),
-	("SELECT_NEXT_SETTING", "اختيار الإعداد التالي في حلقة الإعدادات", "port"),
-	("SELECT_PREVIOUS_SETTING", "اختيار الإعداد السابق في حلقة الإعدادات", "port"),
-	("SELECTED_SETTING_NEXT_ACTION", "زيادة قيمة الإعداد المحدد", "port"),
-	("SELECTED_SETTING_PREVIOUS_ACTION", "إنقاص قيمة الإعداد المحدد", "port"),
-	("SCROLL_FORWARD", "التمرير للأمام", "nvda"),
-	("SCROLL_BACK", "التمرير للخلف", "nvda"),
-	("SCROLL_UP", "التمرير للأعلى", "port"),
-	("SCROLL_DOWN", "التمرير للأسفل", "port"),
-	("SCROLL_LEFT", "التمرير لليمين", "port"),
-	("SCROLL_RIGHT", "التمرير لليسار", "port"),
-	("HOME", "الرئيسية", "port"),
-	("BACK", "الرجوع", "port"),
-	("OVERVIEW", "التطبيقات الأخيرة", "port"),
-	("NOTIFICATIONS", "لوحة الإشعارات", "port"),
-	("QUICK_SETTINGS", "الإعدادات السريعة", "port"),
-	("ANNOUNCE_CURRENT_TIME_AND_DATE", "الإعلان عن الوقت والتاريخ", "port"),
-	("ANNOUNCE_BATTERY_STATE", "الإعلان عن حالة البطارية", "port"),
-	("ANNOUNCE_CURRENT_TITLE", "الإعلان عن عنوان النافذة الحالية", "port"),
-	("INCREASE_VOLUME", "رفع الصوت", "nvda"),
-	("DECREASE_VOLUME", "خفض الصوت", "nvda"),
-	("COPY", "نسخ", "nvda"),
-	("CUT", "قص", "nvda"),
-	("PASTE", "لصق", "nvda"),
-	("SAVE_CONFIGURATION", "حفظ التعديلات", "nvda"),
-	("OPEN_NVDA_MENU", "إظهار قائمة NVDA", "nvda"),
+	("PREVIOUS", "Move NVDA cursor to previous object", "nvda"),
+	("NEXT", "Move NVDA cursor to next object", "nvda"),
+	("FIRST_IN_SCREEN", "Move to first element on screen", "port"),
+	("LAST_IN_SCREEN", "Move to last element on screen", "port"),
+	("PREV_CONTAINER", "Move to previous container", "port"),
+	("NEXT_CONTAINER", "Move to next container", "port"),
+	("PREVIOUS_WINDOW", "Move to previous window", "port"),
+	("NEXT_WINDOW", "Move to next window", "port"),
+	("PERFORM_CLICK", "Perform default action on current element", "nvda"),
+	("PERFORM_DOUBLE_CLICK", "Double-tap current element", "port"),
+	("PERFORM_LONG_CLICK", "Long-tap current element", "port"),
+	("READ_FROM_TOP", "Say all from top", "nvda"),
+	("SAY_ALL_FROM_CURRENT", "Say all", "nvda"),
+	("REVIEW_PREV_CHAR", "Move to previous character in review", "port"),
+	("REVIEW_NEXT_CHAR", "Move to next character in review", "port"),
+	("REVIEW_PREV_WORD", "Move to previous word in review", "port"),
+	("REVIEW_NEXT_WORD", "Move to next word in review", "port"),
+	("REVIEW_PREV_LINE", "Move to previous line in review", "port"),
+	("REVIEW_NEXT_LINE", "Move to next line in review", "port"),
+	("REVIEW_PREV_PARAGRAPH", "Move to previous paragraph in review", "port"),
+	("REVIEW_NEXT_PARAGRAPH", "Move to next paragraph in review", "port"),
+	("REVIEW_CURRENT_LINE", "Report current review line", "port"),
+	("REVIEW_NEXT_MODE", "Switch to next review mode", "port"),
+	("REVIEW_PREV_MODE", "Switch to previous review mode", "port"),
+	("REPORT_FOCUS", "Report current focus", "nvda"),
+	("READ_CLIPBOARD", "Report clipboard text", "nvda"),
+	("EXPORT_LOG", "Export log to Downloads folder", "port"),
+	("COPY_LAST_SPOKEN", "Copy last spoken text to clipboard", "nvda"),
+	("READ_CURRENT_LINE", "Read current line", "nvda"),
+	("READ_SELECTION", "Read current selection", "nvda"),
+	("READ_FROM_CURRENT", "Read current element", "port"),
+	("REPEAT_LAST_PHRASE", "Repeat last spoken message", "nvda"),
+	("SPELL_LAST_PHRASE", "Spell last spoken message", "port"),
+	("PAUSE_OR_RESUME_FEEDBACK", "Pause or resume speech", "port"),
+	("CYCLE_SPEECH_MODE", "Cycle through speech modes", "nvda"),
+	("TOGGLE_VOICE_FEEDBACK", "Toggle speech on or off", "port"),
+	("SELECT_NEXT_SETTING", "Select next setting in settings ring", "port"),
+	("SELECT_PREVIOUS_SETTING", "Select previous setting in settings ring", "port"),
+	("SELECTED_SETTING_NEXT_ACTION", "Increase selected setting value", "port"),
+	("SELECTED_SETTING_PREVIOUS_ACTION", "Decrease selected setting value", "port"),
+	("SCROLL_FORWARD", "Scroll forward", "nvda"),
+	("SCROLL_BACK", "Scroll back", "nvda"),
+	("SCROLL_UP", "Scroll up", "port"),
+	("SCROLL_DOWN", "Scroll down", "port"),
+	("SCROLL_LEFT", "Scroll left", "port"),
+	("SCROLL_RIGHT", "Scroll right", "port"),
+	("HOME", "Home", "port"),
+	("BACK", "Back", "port"),
+	("OVERVIEW", "Recents", "port"),
+	("NOTIFICATIONS", "Notification panel", "port"),
+	("QUICK_SETTINGS", "Quick settings", "port"),
+	("ANNOUNCE_CURRENT_TIME_AND_DATE", "Report current time and date", "port"),
+	("ANNOUNCE_BATTERY_STATE", "Report battery state", "port"),
+	("ANNOUNCE_CURRENT_TITLE", "Report current window title", "port"),
+	("INCREASE_VOLUME", "Increase volume", "nvda"),
+	("DECREASE_VOLUME", "Decrease volume", "nvda"),
+	("COPY", "Copy", "nvda"),
+	("CUT", "Cut", "nvda"),
+	("PASTE", "Paste", "nvda"),
+	("SAVE_CONFIGURATION", "Save configuration", "nvda"),
+	("OPEN_NVDA_MENU", "Show NVDA menu", "nvda"),
 ]
 
 _BY_ID = {command[0]: command for command in COMMANDS}
@@ -180,8 +184,7 @@ def _review_mode(forward=True):
 
 		review_cursor.next_mode(forward)
 		mode = _json.loads(review_cursor.state()).get("mode", "")
-		labels = {"object": "مراجعة الكائن", "document": "مراجعة المستند", "screen": "مراجعة الشاشة"}
-		reader.on_focus(labels.get(mode, mode))
+		reader.on_focus(port_i18n.t("review.mode_" + mode))
 		return True
 	except Exception:
 		_diag.log("review mode failed: " + traceback.format_exc())
@@ -200,6 +203,8 @@ _NVDA_SIDE = {
 	"REVIEW_CURRENT_LINE": _review_report,
 	"REVIEW_NEXT_MODE": lambda: _review_mode(True),
 	"REVIEW_PREV_MODE": lambda: _review_mode(False),
+	"REVIEW_PREV_PARAGRAPH": lambda: _review_move("paragraph", False),
+	"REVIEW_NEXT_PARAGRAPH": lambda: _review_move("paragraph", True),
 	"SAVE_CONFIGURATION": _save_configuration,
 }
 
@@ -211,7 +216,7 @@ def commands():
 		out.append(
 			{
 				"id": identifier,
-				"label": label,
+				"label": port_i18n.t("cmd." + identifier) or label,
 				"source": source,
 				"available": True,
 			},

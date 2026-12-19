@@ -22,6 +22,7 @@ import os
 import traceback
 
 import _diag
+import port_i18n
 
 BASE_URL = "https://addonStore.nvaccess.org"
 """addonStore/network.py:43"""
@@ -354,17 +355,17 @@ def install_downloaded(path, expectedSha256=""):
 
 	try:
 		if not path or not str(path):
-			return "لا يوجد ملف للتنصيب"
+			return port_i18n.t("store.no_install_file")
 		expected = str(expectedSha256 or "").strip().casefold()
 		if expected:
 			actual = _sha256(path).casefold()
 			if actual != expected:
 				_diag.log("store: checksum mismatch %s != %s" % (actual, expected))
-				return "الملف الذي نُزّل لا يطابق البصمة التي يعطيها المتجر، فلم يُنصَّب"
+				return port_i18n.t("store.sha_mismatch")
 		return addon_manager.install(path)
 	except Exception:
 		_diag.log("store: install failed: " + traceback.format_exc())
-		return "فشل التنصيب، انظر تقرير التشخيص"
+		return port_i18n.t("store.install_failed")
 
 
 # --- the pre-install dialog ---------------------------------------------
@@ -381,12 +382,12 @@ def read_manifest(path):
 		import zipfile
 
 		if not path or not os.path.isfile(str(path)):
-			return json.dumps({"ok": False, "error": "الملف غير موجود"})
+			return json.dumps({"ok": False, "error": port_i18n.t("store.file_missing")})
 		with zipfile.ZipFile(str(path)) as package:
 			try:
 				raw = package.read("manifest.ini")
 			except KeyError:
-				return json.dumps({"ok": False, "error": "هذا الملف لا يحتوي manifest.ini، فليس حزمة إضافة NVDA"})
+				return json.dumps({"ok": False, "error": port_i18n.t("store.not_bundle")})
 		# NVDA's manifest.ini has no section header, just key = value lines, so a section is
 		# supplied here rather than parsing it as a sectioned file.
 		parser = configparser.ConfigParser(interpolation=None)
@@ -418,5 +419,5 @@ def read_manifest(path):
 		return json.dumps(out, ensure_ascii=False)
 	except Exception:
 		_diag.log("manifest read failed: " + traceback.format_exc())
-		return json.dumps({"ok": False, "error": "تعذّرت قراءة بيانات الإضافة"})
+		return json.dumps({"ok": False, "error": port_i18n.t("store.bad_data")})
 

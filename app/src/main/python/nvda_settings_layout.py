@@ -16,31 +16,32 @@ import json
 import traceback
 
 import _diag
+import port_i18n
 
 # id, the English label NVDA shows (the msgid), and whether this port has the panel.
 # The order is NVDA's, from the user guide's settings chapter.
 CATEGORIES = [
-	("general", "General", False, "لم يُنقل بعد: إعدادات NVDA العامة (اللغة، حفظ الإعدادات عند الخروج، فحص التحديثات)."),
-	("speech", "Speech", True, ""),
-	("braille", "Braille", False, "لم يُنقل بعد: لا إخراج برايل ولا إدخال برايل في هذا المنفذ."),
-	("audio", "Audio", False, "لم يُنقل بعد: لا خفض لأصوات التطبيقات ولا تقسيم للصوت ولا اختيار لجهاز الخروج."),
-	("privacy", "Privacy and Security", False, "لم يُنقل بعد: لا إحصاءات استخدام ولا إعدادات خصوصية في هذا المنفذ."),
-	("vision", "Vision", False, "لم يُنقل بعد: لا تمييز بصري ولا ستارة شاشة."),
-	("magnifier", "Magnifier", False, "لم يُنقل بعد: التكبير غير منقول إلى هذا المنفذ."),
-	("keyboard", "Keyboard", True, ""),
-	("mouse", "Mouse", False, "لا ينطبق: لا فأرة في أندرويد."),
-	("touch", "Touch Interaction", False, "لم يُنقل بعد: أوضاع اللمس الأربعة في NVDA غير منقولة، واللمس هنا يعالجه أندرويد."),
-	("review", "Review Cursor", False, "لم يُنقل بعد: مؤشر الاستعراض نفسه غير منقول."),
-	("object", "Object Presentation", False, "لم يُنقل بعد: ما ينطقه NVDA عن الأدوار والحالات يُبنى هنا في Kotlin لا في إعدادات NVDA."),
-	("input", "Input Composition", False, "لا ينطبق: خاص بكتابة الأحرف الآسيوية على ويندوز."),
-	("browse", "Browse Mode", False, "لم يُنقل بعد: نمط التصفح والتنقل في الويب غير منقولين."),
-	("formatting", "Document Formatting", False, "لم يُنقل بعد: الإعلان عن التنسيق يحتاج نموذج مستند غير موجود."),
-	("navigation", "Document Navigation", False, "لم يُنقل بعد: يحتاج نموذج مستند غير موجود."),
-	("math", "Math Settings", False, "لم يُنقل بعد: قراءة المحتوى الرياضي غير منقولة."),
-	("addonStore", "Add-on Store", False, "لم يُنقل بعد: المتجر عندنا يقرأ القناة الثابتة فقط، بلا إعدادات قناة أو إشعارات تحديث."),
-	("remote", "Remote Access", False, "لم يُنقل بعد: الوصول عن بعد غير منقول."),
-	("ocr", "Windows OCR", False, "لا ينطبق: التعرّف الضوئي هنا خاص بويندوز."),
-	("advanced", "Advanced", False, "لم يُنقل بعد: الإعدادات المتقدمة في NVDA تخصّ التصحيح والتجارب."),
+	('general', 'General', True, ''),
+	('speech', 'Speech', True, ''),
+	('braille', 'Braille', False, ''),
+	('audio', 'Audio', False, ''),
+	('privacy', 'Privacy and Security', False, ''),
+	('vision', 'Vision', False, ''),
+	('magnifier', 'Magnifier', False, ''),
+	('keyboard', 'Keyboard', True, ''),
+	('mouse', 'Mouse', False, ''),
+	('touch', 'Touch Interaction', False, ''),
+	('review', 'Review Cursor', False, ''),
+	('object', 'Object Presentation', False, ''),
+	('input', 'Input Composition', False, ''),
+	('browse', 'Browse Mode', True, ''),
+	('formatting', 'Document Formatting', False, ''),
+	('navigation', 'Document Navigation', True, ''),
+	('math', 'Math Settings', False, ''),
+	('addonStore', 'Add-on Store', False, ''),
+	('remote', 'Remote Access', False, ''),
+	('ocr', 'Windows OCR', False, ''),
+	('advanced', 'Advanced', False, ''),
 ]
 
 # The Speech panel, in NVDA's control order. Each entry:
@@ -113,7 +114,7 @@ def categories():
 				"label": _label(msgid),
 				"msgid": msgid,
 				"ported": bool(ported),
-				"reason": "" if ported else reason,
+				"reason": "" if ported else port_i18n.t("layoutreason." + identifier),
 			},
 		)
 	return out
@@ -186,6 +187,17 @@ _SNAPSHOT_KEYS = (
 	"modernRegex",
 	"synth",
 	"voice",
+	"maxLineLength",
+	"useScreenLayout",
+	"reportLayoutTables",
+	"autoSayAllOnPageLoad",
+	"autoPassThroughOnFocusChange",
+	"autoPassThroughOnCaretMove",
+	"passThroughAudioIndication",
+	"trapNonCommandGestures",
+	"enableOnPageLoad",
+	"paragraphStyle",
+	"wordSegmentationStandard",
 )
 
 
@@ -215,7 +227,7 @@ def restore(payload):
 		values = payload if isinstance(payload, dict) else json.loads(payload)
 	except Exception:
 		_diag.log("settings restore: unreadable snapshot")
-		return "لقطة الإعدادات غير صالحة"
+		return port_i18n.t("layout.snapshot_invalid")
 	failures = []
 	for key, value in values.items():
 		if key == "ok" or key not in _SNAPSHOT_KEYS:
@@ -225,5 +237,5 @@ def restore(payload):
 			failures.append(key + ": " + str(result))
 	if failures:
 		_diag.log("settings restore incomplete: " + "; ".join(failures))
-		return "لم تُرجع كل الإعدادات: " + "; ".join(failures)
+		return port_i18n.t("layout.restore_incomplete") % "; ".join(failures)
 	return "ok"

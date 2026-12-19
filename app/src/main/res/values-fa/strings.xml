@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_report_button">ذخیره گزارش تشخیصی</string>
+    <string name="report_saved">گزارش ذخیره شد</string>
+    <string name="report_save_failed">ذخیره گزارش ناموفق بود</string>
+    <string name="report_save_unsupported">این دستگاه پنجره ذخیره را پشتیبانی نمی‌کند</string>
+</resources>

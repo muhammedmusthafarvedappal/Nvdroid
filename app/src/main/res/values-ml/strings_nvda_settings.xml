@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nvda_settings_title">NVDA ക്രമീകരണങ്ങൾ</string>
+    <string name="nvda_settings_apply">പ്രയോഗിക്കുക</string>
+    <string name="nvda_category_general">പൊതുവായത്</string>
+    <string name="nvda_category_braille">ബ്രെയിൽ</string>
+    <string name="nvda_category_audio">ഓഡിയോ</string>
+    <string name="nvda_category_privacy_security">സ്വകാര്യതയും സുരക്ഷയും</string>
+    <string name="nvda_category_vision">കാഴ്ച</string>
+    <string name="nvda_category_magnifier">മാഗ്നിഫയർ</string>
+    <string name="nvda_category_mouse">മൗസ്</string>
+    <string name="nvda_category_touch_interaction">ടച്ച് ഇടപെടൽ</string>
+    <string name="nvda_category_review_cursor">റിവ്യൂ കഴ്സർ</string>
+    <string name="nvda_category_object_presentation">ഒബ്ജക്റ്റ് അവതരണം</string>
+    <string name="nvda_category_input_composition">ഇൻപുട്ട് രചന</string>
+    <string name="nvda_category_browse_mode">ബ്രൗസ് മോഡ്</string>
+    <string name="nvda_category_document_formatting">ഡോക്യുമെന്റ് ഫോർമാറ്റിംഗ്</string>
+    <string name="nvda_category_document_navigation">ഡോക്യുമെന്റ് നാവിഗേഷൻ</string>
+    <string name="nvda_category_math">ഗണിതം</string>
+    <string name="nvda_category_addon_store">ആഡ്-ഓൺ സ്റ്റോർ...</string>
+    <string name="nvda_category_remote_access">റിമോട്ട് ആക്സസ്</string>
+    <string name="nvda_category_windows_ocr">Windows OCR</string>
+    <string name="nvda_category_advanced">വിപുലമായത്</string>
+    <string name="nvda_status_not_ported">ഇതുവരെ പോർട്ട് ചെയ്തിട്ടില്ല</string>
+    <string name="nvda_status_not_applicable">ബാധകമല്ല</string>
+    <string name="nvda_general_language">ഭാഷ:</string>
+    <string name="nvda_general_language_hint">ആപ്പ് സംസാരിക്കുന്നതും കാണിക്കുന്നതുമായ ഭാഷ തിരഞ്ഞെടുക്കുക. ഇംഗ്ലീഷാണ് സ്വതവേയുള്ളത്. വിവർത്തനം ഇല്ലാത്ത ഭാഷകൾക്ക് ഇംഗ്ലീഷ് ഉപയോഗിക്കും.</string>
+    <string name="nvda_browse_max_line_length">ഒരു വരിയിൽ പരമാവധി അക്ഷരങ്ങൾ:</string>
+    <string name="nvda_browse_use_screen_layout">സ്ക്രീൻ ലേഔട്ട് ഉപയോഗിക്കുക</string>
+    <string name="nvda_browse_report_layout_tables">ലേഔട്ട് ടേബിളുകൾ അറിയിക്കുക</string>
+    <string name="nvda_browse_auto_say_all">പേജ് ലോഡ് ചെയ്യുമ്പോൾ സ്വയമേവ എല്ലാം വായിക്കുക</string>
+    <string name="nvda_browse_auto_focus_focus_changes">ഫോക്കസ് മാറുമ്പോൾ സ്വയമേവ ഫോക്കസ് മോഡ്</string>
+    <string name="nvda_browse_auto_focus_caret_move">കഴ്സർ നീങ്ങുമ്പോൾ സ്വയമേവ ഫോക്കസ് മോഡ്</string>
+    <string name="nvda_browse_audio_indication">ഫോക്കസ്, ബ്രൗസ് മോഡുകളുടെ ശബ്ദ സൂചന</string>
+    <string name="nvda_browse_trap_gestures">കമാൻഡ് അല്ലാത്ത ആംഗ്യങ്ങൾ ഡോക്യുമെന്റിലേക്ക് എത്താതിരിക്കുക</string>
+    <string name="nvda_browse_enable_on_load">പേജ് ലോഡ് ചെയ്യുമ്പോൾ ബ്രൗസ് മോഡ് പ്രവർത്തനക്ഷമമാക്കുക</string>
+    <string name="nvda_docnav_paragraph_style">ഖണ്ഡിക ശൈലി:</string>
+    <string name="nvda_docnav_paragraph_application">ആപ്പികൾ കൈകാര്യം ചെയ്യുന്നു</string>
+    <string name="nvda_docnav_paragraph_single_line">ഒറ്റ ലൈൻ ബ്രേക്ക്</string>
+    <string name="nvda_docnav_paragraph_multi_line">ഒന്നിലധികം ലൈൻ ബ്രേക്കുകൾ</string>
+    <string name="nvda_docnav_word_segmentation">വാക്ക് വിഭജന മാനദണ്ഡം:</string>
+    <string name="nvda_docnav_word_default">സ്വതവേ</string>
+    <string name="nvda_docnav_word_auto">സ്വയമേവ</string>
+    <string name="nvda_docnav_word_chinese">ചൈനീസ്</string>
+    <string name="nvda_docnav_word_icu">Unicode (ICU)</string>
+    <string name="nvda_docnav_word_uniscribe">പഴയത് (Uniscribe)</string>
+</resources>

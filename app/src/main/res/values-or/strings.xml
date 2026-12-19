@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_report_button">ଡାଇଗ୍ନୋଷ୍ଟିକ୍ ରିପୋର୍ଟ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="report_saved">ରିପୋର୍ଟ ସେଭ୍ ହେଲା</string>
+    <string name="report_save_failed">ରିପୋର୍ଟ ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ</string>
+    <string name="report_save_unsupported">ଏହି ଡିଭାଇସ୍ ସେଭ୍ ଡାୟଲଗ୍ ସମର୍ଥନ କରେ ନାହିଁ</string>
+</resources>

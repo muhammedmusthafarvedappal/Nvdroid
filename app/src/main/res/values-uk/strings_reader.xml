@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_role_button">кнопка</string>
+    <string name="reader_role_checkbox">прапорець</string>
+    <string name="reader_role_radio">перемикач</string>
+    <string name="reader_role_switch">перемикач</string>
+    <string name="reader_role_edit">текстове поле</string>
+    <string name="reader_state_checked">установлено</string>
+    <string name="reader_state_unchecked">не встановлено</string>
+    <string name="reader_state_disabled">недоступно</string>
+    <string name="reader_password">Пароль</string>
+    <string name="ui_open_speech_settings">Мовлення</string>
+    <string name="ui_open_keyboard_settings">Клавіатура</string>
+    <string name="ui_service_on">Екранний диктор працює</string>
+    <string name="ui_service_off">Екранний диктор вимкнено. Відкрийте налаштування спеціальних можливостей і ввімкніть його.</string>
+    <string name="ui_open_accessibility">Відкрити налаштування спеціальних можливостей</string>
+    <string name="ui_save_report">Зберегти діагностичний звіт</string>
+    <string name="ui_accessibility_missing">На цьому пристрої немає налаштувань спеціальних можливостей</string>
+    <string name="ui_open_language">Мова</string>
+    <string name="language_title">Мова</string>
+    <string name="language_current_suffix"> (поточна)</string>
+    <string name="language_note">Виберіть мову інтерфейсу та озвучення. За замовчуванням англійська. Якщо перекладу немає, використовується англійська.</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_speech_title">Мовлення</string>
+    <string name="settings_keyboard_title">Клавіатура</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cancel">Скасувати</string>
+    <string name="settings_close">Назад</string>
+    <string name="settings_needs_reader">Спочатку ввімкніть екранний диктор, щоб налаштування працювали</string>
+    <string name="ui_open_gestures">Жести</string>
+    <string name="ui_open_menu">Меню NVDA</string>
+    <string name="settings_install_yes">Встановити</string>
+    <string name="settings_install_no">Скасувати</string>
+    <string name="reader_no_element">Немає елемента</string>
+    <string name="reader_no_scroll">Немає що прокручувати</string>
+    <string name="reader_voice_on">Мовлення ввімкнено</string>
+    <string name="reader_voice_off">Мовлення вимкнено</string>
+</resources>

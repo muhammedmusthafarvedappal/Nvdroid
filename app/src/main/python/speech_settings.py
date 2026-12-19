@@ -297,7 +297,7 @@ def _symbolProcessor():
 		locale = languageHandler.getLanguage()
 	except Exception:
 		pass
-	return characterProcessing.SpeechSymbolProcessor(locale or "ar")
+	return characterProcessing.SpeechSymbolProcessor(locale or "en")
 
 
 def search_symbols(query, limit=60):

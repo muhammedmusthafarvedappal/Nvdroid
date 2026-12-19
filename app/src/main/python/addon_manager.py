@@ -11,6 +11,8 @@ import os
 import shutil
 import tempfile
 import traceback
+
+import port_i18n
 import zipfile
 
 import _diag
@@ -92,13 +94,13 @@ def incompatibility_reason(minVersion, lastTested):
 	import addonAPIVersion
 
 	if _api_tuple(minVersion) > tuple(addonAPIVersion.CURRENT):
-		return "يحتاج نسخة NVDA أحدث (%s أو ما بعده)" % _format_api_version(minVersion)
+		return port_i18n.t("addon.upgrade_nvda") % _format_api_version(minVersion)
 	if _api_tuple(lastTested) < tuple(addonAPIVersion.BACK_COMPAT_TO):
-		return "آخر اختبار له كان على NVDA %s، وهذا البناء يتطلب %s أو أحدث" % (
+		return port_i18n.t("addon.tested_nvda") % (
 			_format_api_version(lastTested),
 			_format_api_version(addonAPIVersion.BACK_COMPAT_TO),
 		)
-	return "غير متوافقة"
+	return port_i18n.t("addon.incompatible")
 
 
 def _describe(addon):
@@ -112,7 +114,7 @@ def _describe(addon):
 	except Exception:
 		# A manifest field that cannot be read must not become a silent "compatible".
 		compatible = False
-		reason = "غير متوافقة"
+		reason = port_i18n.t("addon.incompatible")
 		_diag.log("add-on compatibility check failed: " + traceback.format_exc())
 	try:
 		# Windows-only hooks and GUI work cannot run here; say so per add-on.
@@ -161,8 +163,8 @@ def list_addons():
 					if failure.get("name") and failure["name"] in (entry.get("name"), entry.get("summary")):
 						# One short line on screen; the whole traceback is in the log.
 						lastLine = (failure.get("error") or "").strip().splitlines()
-						entry["state"] = (entry.get("state", "") or "") + "، تعذّر تحميل مكوّنه: " + (
-							lastLine[-1] if lastLine else "خطأ غير معروف"
+						entry["state"] = (entry.get("state", "") or "") + port_i18n.t("addon.load_failed_suffix") + (
+							lastLine[-1] if lastLine else port_i18n.t("addon.unknown_error")
 						)
 		return json.dumps({"addons": addons, "errors": errors})
 	except Exception:
@@ -178,7 +180,7 @@ def install(path):
 		handler = _handler()
 		path = str(path)
 		if not os.path.isfile(path):
-			return "الملف غير موجود"
+			return port_i18n.t("addon.file_missing")
 		# NVDA's bundle reader wants an unpacked add-on directory, so the package is unpacked here
 		# first, exactly as NVDA's own dialog does before calling it.
 		unpacked = tempfile.mkdtemp(prefix="nvda-addon-")
@@ -186,22 +188,22 @@ def install(path):
 			package.extractall(unpacked)
 		if not os.path.isfile(os.path.join(unpacked, "manifest.ini")):
 			shutil.rmtree(unpacked, ignore_errors=True)
-			return "هذا الملف لا يحتوي manifest.ini، فليس حزمة إضافة NVDA"
+			return port_i18n.t("addon.no_manifest")
 		bundle = handler.createAddonBundleFromPath(unpacked)
 		if bundle is None:
-			return "هذا ليس ملف إضافة NVDA"
+			return port_i18n.t("addon.not_bundle")
 		# An update replaces the installed copy. NVDA finishes that on its next start by
 		# removing the old bundle and then completing the pending install; there is no NVDA
 		# restart here, so both steps run now, in that order. A fresh install finds nothing.
 		previous = _find(bundle.manifest.get("name", ""))
 		addon = handler.installAddonBundle(bundle)
 		if addon is None:
-			return "فشل تثبيت الإضافة، انظر تقرير التشخيص"
+			return port_i18n.t("addon.install_failed")
 		# His path first: a bundle whose own install task failed is not installed, and an update
 		# goes through NVDA's own remove-then-complete sequence.
 		problems = getattr(bundle, "_installExceptions", None) or []
 		if problems:
-			return "الإضافة غير صالحة: " + str(problems[0])
+			return port_i18n.t("addon.invalid") % str(problems[0])
 		if previous is not None and previous.path != addon.path:
 			previous.requestRemove()
 			previous.completeRemove(runUninstallTask=True)
@@ -218,7 +220,7 @@ def install(path):
 			completed = addon.completeInstall()
 		if completed is None:
 			_diag.log("add-on %s: install did not complete" % addon.name)
-			return "لم يكتمل تثبيت الإضافة، ولم تُستبدل النسخة القديمة. انظر تقرير التشخيص"
+			return port_i18n.t("addon.install_incomplete")
 		# completeInstall clears the pending-install flag but does not write it, so without this
 		# the next boot would read a stale pending install from the state file.
 		try:
@@ -231,10 +233,10 @@ def install(path):
 		return "ok"
 	except addonHandler.AddonError as invalid:
 		_diag.log("add-on manifest rejected: " + str(invalid))
-		return "بيانات الإضافة غير صالحة: " + str(invalid)
+		return port_i18n.t("addon.bad_data") % str(invalid)
 	except Exception:
 		_diag.log("install failed: " + traceback.format_exc())
-		return "فشل التثبيت، انظر تقرير التشخيص"
+		return port_i18n.t("addon.install_failed")
 
 
 def _find(name):
@@ -249,21 +251,21 @@ def set_enabled(name, enabled):
 	try:
 		addon = _find(str(name))
 		if addon is None:
-			return "الإضافة غير موجودة"
+			return port_i18n.t("addon.not_found")
 		# NVDA's Addon has one method for both states: enable(True) / enable(False).
 		addon.enable(bool(enabled))
 		_diag.log("add-on " + str(name) + " enabled=" + str(bool(enabled)))
 		return "ok"
 	except Exception:
 		_diag.log("set_enabled failed: " + traceback.format_exc())
-		return "تعذّر التغيير، انظر تقرير التشخيص"
+		return port_i18n.t("addon.change_failed")
 
 
 def remove(name):
 	try:
 		addon = _find(str(name))
 		if addon is None:
-			return "الإضافة غير موجودة"
+			return port_i18n.t("addon.not_found")
 		addon.requestRemove()
 		try:
 			addon.completeRemove(runUninstallTask=True)
@@ -274,7 +276,7 @@ def remove(name):
 		return "ok"
 	except Exception:
 		_diag.log("remove failed: " + traceback.format_exc())
-		return "تعذّر الحذف، انظر تقرير التشخيص"
+		return port_i18n.t("addon.remove_failed")
 
 
 def reload_plugins():
@@ -333,4 +335,4 @@ def reload_plugins():
 
 def restart_note():
 	"""What the screen tells the user about when a change takes effect."""
-	return "الإضافة تعمل مباشرة، دون إعادة تشغيل قارئ الشاشة."
+	return port_i18n.t("addon.running_now")

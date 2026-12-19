@@ -29,6 +29,21 @@ What works today
 ----------------
 - A complete touch screen reader: touch exploration, focus that follows the finger, and gestures it
   does not use are passed through to the system instead of being swallowed.
+- TalkBack-style gestures on Android 10 through 17: one-finger swipes (swipe right next item,
+  swipe left previous item), two/three/four-finger taps and swipes, the two-direction and angle
+  swipes, with the same gesture names and defaults as TalkBack. Android's own gesture framework
+  reports all of them on every supported version; on Android 14 and newer the raw touch stream is
+  used as a backup for swipes the platform recogniser missed, without firing a gesture twice.
+- The settings ring (select previous/next setting, change the selected setting) speaks each step;
+  with no setting selected the change gesture moves focus instead of silently speaking and changing
+  the rate.
+- Speech engine selection: every installed Android text-to-speech engine and every voice of every
+  engine can be chosen from the speech settings, with utterance volume and a watchdog that stops a
+  stuck utterance from blocking speech.
+- About screen (beta notice, creator, licence and GitHub link) and Advanced settings (touch and
+  screen-change vibration, vibration strength, startup sound and vibration, exit sound). The NVDA
+  start and exit earcons play when the reader is switched on and switched off; an exit sound is
+  played only when the user really stops the reader, not when Android recycles the service.
 - 58 commands, every one of them assignable to a gesture.
 - Continuous reading with a real stop, caret and selection announcements, and a review cursor with
   three modes.
@@ -52,12 +67,11 @@ What does not work, and is not here
   a Windows interface does nothing. A synthesizer add-on cannot work at all: Windows synthesizers
   need a DLL loaded through NVDA's Windows helper, most open Windows dialogs, some use COM, and none
   of that exists here.
-- Only two voices exist: the bundled eSpeak NG, and the phone's own text-to-speech engine.
+- The bundled eSpeak NG and the phone's own text-to-speech engines are the only synthesis
+  backends; a Windows synthesizer add-on still cannot work.
 - Object presentation, configuration profiles, remote access, math, the magnifier and input help.
 - In the settings window, every category that says «لم يُنقل بعد» is exactly one of the unported
   ones above. Nothing there is a fake control.
-- On Android 13 and older, TalkBack's back-and-forth two-direction gestures cannot be recognised,
-  because Android only gives an app the raw touch stream from Android 14 onwards.
 
 Licences
 --------

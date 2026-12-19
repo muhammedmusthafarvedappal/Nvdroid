@@ -49,6 +49,7 @@ class NvdaSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        org.talkingeye.nvda.LanguagePrefs.syncOnCreate(this)
         title = getString(R.string.nvda_settings_title)
         draft = SettingsDraft.load(this)
         selected = intent.getStringExtra(EXTRA_CATEGORY)?.let { SettingsCatalog.byId(it) }
@@ -201,8 +202,12 @@ class NvdaSettingsActivity : AppCompatActivity() {
             panelColumn.addView(SettingsControls.paragraph(this, summary(category).orEmpty()), wrap())
         } else {
             val panel = when (category.panel) {
+                PanelKind.GENERAL -> GeneralPanel.createView(this, draft)
+                PanelKind.AUDIO -> AudioPanel.createView(this, draft)
                 PanelKind.SPEECH -> SpeechPanel.createView(this, draft)
                 PanelKind.KEYBOARD -> KeyboardPanel.createView(this, draft)
+                PanelKind.BROWSE_MODE -> BrowseModePanel.createView(this, draft)
+                PanelKind.DOCUMENT_NAVIGATION -> DocumentNavigationPanel.createView(this, draft)
                 PanelKind.NONE -> null
             }
             if (panel != null) panelColumn.addView(panel, wrap())

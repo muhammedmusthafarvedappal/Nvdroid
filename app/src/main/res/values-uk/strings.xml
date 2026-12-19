@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_report_button">Зберегти діагностичний звіт</string>
+    <string name="report_saved">Звіт збережено</string>
+    <string name="report_save_failed">Не вдалося зберегти звіт</string>
+    <string name="report_save_unsupported">Пристрій не підтримує вікно збереження</string>
+</resources>

@@ -17,8 +17,12 @@ enum class CategoryStatus {
 /** Which panel the shell opens for a category. */
 enum class PanelKind {
     NONE,
+    GENERAL,
+    AUDIO,
     SPEECH,
     KEYBOARD,
+    BROWSE_MODE,
+    DOCUMENT_NAVIGATION,
 }
 
 /**
@@ -42,7 +46,8 @@ data class SettingsCategory(
 /**
  * The 21 categories of NVDA's settings window, in NVDA's own order.
  *
- * Only Speech and Keyboard are ported. Everything else keeps its place in the list and
+ * General (language), Audio, Speech, Keyboard, Browse Mode and Document Navigation are ported.
+ * Everything else keeps its place in the list and
  * explains itself with the reason the spec records; no panel is invented for it. The
  * add-on store window is a separate NVDA window, not a settings category, so its category
  * keeps the spec's "not ported" status (update channel and update notifications).
@@ -56,9 +61,9 @@ object SettingsCatalog {
             "general",
             R.string.nvda_category_general,
             "General",
-            CategoryStatus.NOT_PORTED,
-            R.string.nvda_reason_general,
-            PanelKind.NONE,
+            CategoryStatus.PORTED,
+            null,
+            PanelKind.GENERAL,
         ),
         SettingsCategory(
             "speech",
@@ -80,9 +85,9 @@ object SettingsCatalog {
             "audio",
             R.string.nvda_category_audio,
             "Audio",
-            CategoryStatus.NOT_PORTED,
-            R.string.nvda_reason_audio,
-            PanelKind.NONE,
+            CategoryStatus.PORTED,
+            null,
+            PanelKind.AUDIO,
         ),
         SettingsCategory(
             "privacy_security",
@@ -160,9 +165,9 @@ object SettingsCatalog {
             "browse_mode",
             R.string.nvda_category_browse_mode,
             "Browse mode",
-            CategoryStatus.NOT_PORTED,
-            R.string.nvda_reason_browse_mode,
-            PanelKind.NONE,
+            CategoryStatus.PORTED,
+            null,
+            PanelKind.BROWSE_MODE,
         ),
         SettingsCategory(
             "document_formatting",
@@ -176,9 +181,9 @@ object SettingsCatalog {
             "document_navigation",
             R.string.nvda_category_document_navigation,
             "Document Navigation",
-            CategoryStatus.NOT_PORTED,
-            R.string.nvda_reason_document_navigation,
-            PanelKind.NONE,
+            CategoryStatus.PORTED,
+            null,
+            PanelKind.DOCUMENT_NAVIGATION,
         ),
         SettingsCategory(
             "math",

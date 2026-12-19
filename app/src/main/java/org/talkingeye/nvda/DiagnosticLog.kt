@@ -123,10 +123,9 @@ object DiagnosticLog {
         return try {
             val source = logFile(context)
             if (!source.exists()) {
-                "لا يوجد سجل بعد"
+                context.getString(R.string.diagnostic_log_empty)
             } else {
-                val header = "# سجل Talking Eye. قد يحتوي أسماء التطبيقات والملفات التي فُتحت، ورسائل الخطأ.\n" +
-                    "# لا يحتوي النص المقروء من الشاشة ولا ما تكتبه.\n"
+                val header = context.getString(R.string.diagnostic_log_header)
                 val body = header + source.readText()
                 if (Build.VERSION.SDK_INT >= 29) {
                     val values = ContentValues().apply {
@@ -147,7 +146,7 @@ object DiagnosticLog {
                 downloadCopy().absolutePath
             }
         } catch (problem: Throwable) {
-            "تعذّر تصدير السجل"
+            context.getString(R.string.diagnostic_log_export_failed)
         }
     }
 

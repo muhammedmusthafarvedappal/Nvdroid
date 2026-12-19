@@ -4,7 +4,7 @@
     android:description="@string/app_name"
     android:accessibilityEventTypes="typeWindowStateChanged|typeViewFocused|typeViewAccessibilityFocused|typeViewHoverEnter|typeViewHoverExit|typeViewTextChanged|typeViewTextSelectionChanged"
     android:accessibilityFeedbackType="feedbackSpoken"
-    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestTouchExplorationMode|flagRequestMultiFingerGestures"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestTouchExplorationMode|flagRequestMultiFingerGestures|flagSendMotionEvents"
     android:notificationTimeout="0"
     android:canRetrieveWindowContent="true"
     android:canRequestTouchExplorationMode="true"
