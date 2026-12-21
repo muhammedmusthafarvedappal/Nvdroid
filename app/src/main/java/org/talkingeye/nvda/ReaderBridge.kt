@@ -23,6 +23,13 @@ object ReaderBridge {
     @JvmStatic
     fun run(action: String): Boolean = service?.runCommand(action) ?: false
 
+    /** True while the accessibility service is connected. */
+    fun isRunning(): Boolean = service != null
+
+    /** Stops a voice message that is recording. False when the service is not running. */
+    @JvmStatic
+    fun stopRecording(): Boolean = service?.stopVoiceRecording() ?: false
+
     /**
      * The text on screen, in reading order, as a JSON array of strings.
      *

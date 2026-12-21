@@ -1,4 +1,4 @@
-"""Entry point for NVDA inside the Talking Eye app on Android."""
+"""Entry point for NVDA inside the NV Droid app on Android."""
 
 import json
 import logging
@@ -413,6 +413,13 @@ def on_typed(text):
 			return
 		import speech
 
+		# Voice typing and paste insert a whole word or phrase in one event. NVDA's
+		# per-character echo would spell it letter by letter, so a multi-character insertion
+		# is spoken as a phrase instead.
+		if len(text) > 1:
+			speech.cancelSpeech()
+			speech.speakMessage(text)
+			return
 		for ch in text:
 			speech.speakTypedCharacters(ch)
 	except Exception:
@@ -957,6 +964,40 @@ def get_addons():
 	import addon_manager
 
 	return addon_manager.list_addons()
+
+
+def read_manifest(path):
+	"""Read the manifest of an .nvda-addon package without installing it.
+
+	Returns a JSON object with ok and the manifest fields, so the install dialog can show
+	the add-on name, version, author and description before the user decides."""
+	import configparser
+	import zipfile
+
+	try:
+		with zipfile.ZipFile(str(path)) as package:
+			raw = package.read("manifest.ini").decode("utf-8-sig", errors="replace")
+		parser = configparser.ConfigParser(strict=False, interpolation=None, delimiters=("=",))
+		parser.optionxform = str
+		parser.read_string(raw)
+		section = "add-on" if parser.has_section("add-on") else parser.default_section
+		data = parser[section]
+		def field(name, default=""):
+			value = data.get(name, default) or default
+			# NVDA manifests wrap long descriptions with indented continuation lines.
+			return " ".join(line.strip() for line in value.splitlines()).strip()
+		return json.dumps({
+			"ok": True,
+			"name": field("name"),
+			"summary": field("summary"),
+			"description": field("description"),
+			"author": field("author"),
+			"version": field("version"),
+			"minimumNVDAVersion": field("minimumNVDAVersion"),
+			"lastTestedNVDAVersion": field("lastTestedNVDAVersion"),
+		})
+	except Exception as error:
+		return json.dumps({"ok": False, "error": "ERROR: " + str(error)})
 
 
 def install_addon(path):

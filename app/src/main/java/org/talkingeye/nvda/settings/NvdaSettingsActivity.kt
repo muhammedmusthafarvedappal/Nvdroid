@@ -76,6 +76,18 @@ class NvdaSettingsActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad)
         }
 
+        root.addView(
+            Button(this).apply {
+                text = getString(R.string.settings_close)
+                contentDescription = text
+                isFocusable = true
+                setOnClickListener {
+                    if (!wide && showingPanel) showList() else cancelAndClose()
+                }
+            },
+            wrap(),
+        )
+
         warning = TextView(this).apply {
             textSize = 18f
             isFocusable = true
@@ -121,8 +133,9 @@ class NvdaSettingsActivity : AppCompatActivity() {
         if (!draft.isAvailable) {
             Toast.makeText(this, R.string.settings_needs_reader, Toast.LENGTH_LONG).show()
         }
-        warning.text = getString(R.string.settings_reader_off_warning)
-        warning.visibility = if (draft.isBooted) View.GONE else View.VISIBLE
+        // The settings window opens without the reader being switched on; the warning line
+        // stays out of the way.
+        warning.visibility = View.GONE
         applyButton.isEnabled = draft.isAvailable
         buildCategoryRows()
     }

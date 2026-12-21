@@ -28,7 +28,7 @@
     <string name="settings_close">بازگشت</string>
     <string name="settings_needs_reader">برای کار کردن تنظیمات ابتدا صفحه‌خوان را روشن کنید</string>
     <string name="ui_open_gestures">حرکات</string>
-    <string name="ui_open_menu">منوی NVDA</string>
+    <string name="ui_open_menu">منوی NV Droid</string>
     <string name="settings_install_yes">نصب</string>
     <string name="settings_install_no">لغو</string>
     <string name="reader_no_element">عنصری وجود ندارد</string>

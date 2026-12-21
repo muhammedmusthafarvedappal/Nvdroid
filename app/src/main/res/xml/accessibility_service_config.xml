@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/app_name"
+    android:description="@string/accessibility_service_description"
     android:accessibilityEventTypes="typeWindowStateChanged|typeViewFocused|typeViewAccessibilityFocused|typeViewHoverEnter|typeViewHoverExit|typeViewTextChanged|typeViewTextSelectionChanged"
     android:accessibilityFeedbackType="feedbackSpoken"
-    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestTouchExplorationMode|flagRequestMultiFingerGestures|flagSendMotionEvents"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestTouchExplorationMode|flagRequestMultiFingerGestures|flagSendMotionEvents|flagRequestFilterKeyEvents"
     android:notificationTimeout="0"
     android:canRetrieveWindowContent="true"
     android:canRequestTouchExplorationMode="true"
     android:canPerformGestures="true"
+    android:canRequestFilterKeyEvents="true"
     android:isAccessibilityTool="true" />

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="tutorial_steps">
+        <item>Open Android Settings, go to Accessibility, then turn on NV Droid. The screen reader starts reading the screen right away.</item>
+        <item>Touch exploration: slide one finger slowly across the screen. NV Droid reads the item under your finger. Lift your finger to stop exploring.</item>
+        <item>To activate a control, find it with your finger and then double-tap anywhere on the screen. Single-tap to explore and read items.</item>
+        <item>Swipe right with one finger to move to the next item, and swipe left to move to the previous item.</item>
+        <item>Swipe up then down to move to the previous setting, and swipe down then up to move to the next setting, such as a slider or volume control.</item>
+        <item>When the slider or setting is selected, use the selected-setting actions or swipe right and left to change its value.</item>
+        <item>Use two-finger swipes to scroll: swipe up to scroll down, swipe down to scroll up, and swipe left or right to scroll horizontally.</item>
+        <item>Navigate the phone: swipe up then left for Home, swipe down then left for Back, and swipe left then up for Recents.</item>
+        <item>Open the NV Droid menu with the three-finger tap or swipe down then right. Open notifications with swipe right then down, and quick settings with the notification shade.</item>
+        <item>Two-finger tap pauses or resumes speech. Three-finger double tap copies, three-finger double tap and hold cuts, and three-finger triple tap pastes.</item>
+        <item>In a text field, type normally. NV Droid reads typed characters or words according to the NVDA keyboard settings. Voice typing text is read as well.</item>
+        <item>Open Advanced settings to change the language, assign gestures, choose the sound scheme, set volume key shortcuts, switch vibration on or off, choose the keyboard tap mode and stop voice message recording.</item>
+        <item>To install an add-on, open Add-on Manager or tap an .nvda-addon file in My Files. NV Droid shows the add-on details and installs it after you confirm.</item>
+        <item>If something goes wrong, open the menu and use Save diagnostic report, then send the report to the developer.</item>
+    </string-array>
+</resources>

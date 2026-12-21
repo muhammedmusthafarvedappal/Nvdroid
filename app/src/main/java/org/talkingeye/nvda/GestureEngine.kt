@@ -205,7 +205,7 @@ internal class GestureEngine(
 
     companion object {
         private const val STEP_DP = 4f
-        private const val RUN_DP = 24f
+        private const val RUN_DP = 40f
         private const val TAP_MS = 300L
         private const val TAP_SLOP_DP = 16f
         private const val DEBOUNCE_MS = 400L

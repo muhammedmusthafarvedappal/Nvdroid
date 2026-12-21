@@ -170,11 +170,20 @@ class SettingsActivity : AppCompatActivity() {
         modernRegexSwitch = Switch(this).apply { text = getString(R.string.settings_modern_regex) }
 
         val closeButton = Button(this).apply { text = getString(R.string.settings_close) }
-        closeButton.setOnClickListener { finish() }
+        closeButton.setOnClickListener {
+            if (menuSection && menuPath.isNotEmpty()) {
+                menuPath.removeAt(menuPath.size - 1)
+                rebuild()
+            } else {
+                finish()
+            }
+        }
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+            addView(closeButton)
             addView(warning)
             if (speechSection) {
                 addView(TextView(this@SettingsActivity).apply {
@@ -226,7 +235,6 @@ class SettingsActivity : AppCompatActivity() {
                 addView(echoCharsSwitch)
                 addView(echoWordsSwitch)
             }
-            addView(closeButton)
         }
 
         setContentView(ScrollView(this).apply { addView(column) })
@@ -534,12 +542,32 @@ class SettingsActivity : AppCompatActivity() {
         )
         val message = getString(R.string.settings_install_confirm_ask) + "\n\n" + details
         say(getString(R.string.settings_install_confirm_title) + "\n" + message)
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.settings_install_confirm_title)
             .setMessage(message)
             .setPositiveButton(R.string.settings_install_yes) { _, _ -> onYes() }
+            .setNeutralButton(R.string.settings_install_about_addon, null)
             .setNegativeButton(R.string.settings_install_no, null)
-            .show()
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
+                val about = getString(
+                    R.string.settings_install_about_body,
+                    shownSummary,
+                    name,
+                    version.ifBlank { getString(R.string.reader_unknown) },
+                    author.ifBlank { "—" },
+                    description.ifBlank { "—" },
+                )
+                say(about)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_install_about_addon)
+                    .setMessage(about)
+                    .setPositiveButton(R.string.settings_close, null)
+                    .show()
+            }
+        }
+        dialog.show()
     }
 
     /** NVDA's menu, drawn in its own order with its own names. */
@@ -582,18 +610,6 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val here = menuPath.lastOrNull() ?: ""
-        if (menuPath.isNotEmpty()) {
-            column.addView(
-                Button(this).apply {
-                    text = getString(R.string.settings_close)
-                    contentDescription = getString(R.string.settings_close)
-                    setOnClickListener {
-                        menuPath.removeAt(menuPath.size - 1)
-                        rebuild()
-                    }
-                },
-            )
-        }
         val level = children[here] ?: ArrayList()
         for (item in level) {
             val id = item.optString("id")
@@ -798,15 +814,14 @@ class SettingsActivity : AppCompatActivity() {
     private fun load() {
         val values = readSettings()
         if (values == null) {
-            Toast.makeText(this, R.string.settings_needs_reader, Toast.LENGTH_LONG).show()
             showRate(rateBar.progress)
             showSymbolLevel(0)
             return
         }
 
-        val booted = values.optBoolean("booted", false)
-        warning.visibility = if (booted) TextView.GONE else TextView.VISIBLE
-        if (!booted) warning.text = getString(R.string.settings_reader_off_warning)
+        // The settings and the NV Droid menu open without the reader being switched on; the
+        // values are read from NVDA's config directly.
+        warning.visibility = TextView.GONE
 
         applying = true
         rateBar.progress = values.optInt("rate", 50)

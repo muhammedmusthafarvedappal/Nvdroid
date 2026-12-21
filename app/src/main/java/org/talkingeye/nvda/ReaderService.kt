@@ -16,6 +16,7 @@ import android.media.MediaPlayer
 import android.os.BatteryManager
 import android.util.Log
 import android.view.MotionEvent
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -27,7 +28,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Android half of the reader. Everything Android-specific here comes from Talking Eye:
+ * Android half of the reader. Everything Android-specific here comes from NV Droid:
  * the touch-exploration model, the event queue, typing echo and swipe navigation.
  * NVDA itself stays responsible for turning text into speech.
  */
@@ -113,6 +114,7 @@ class ReaderService : AccessibilityService() {
         logEnabledServices()
 
         ring = SettingsRing(this) { text -> speak(text) }
+        SoundScheme.attach(this)
         ReaderBridge.attach(this)
         gestures = GestureEngine(this, { commandId -> runNvdaCommand(commandId) }) {
             browseBoolean("trapNonCommandGestures", true)
@@ -138,7 +140,7 @@ class ReaderService : AccessibilityService() {
         // The system also rebinds this service on its own, for instance after a crash. That is
         // not the user switching the reader on, so a start this close to the previous one stays
         // quiet.
-        if (sinceLast < SOUND_DEBOUNCE_MS) {
+        if (lastStartSoundAt != 0L && sinceLast < SOUND_DEBOUNCE_MS) {
             DiagnosticLog.add("start sound skipped: service restarted " + sinceLast + "ms after the last start")
             return
         }
@@ -325,6 +327,7 @@ class ReaderService : AccessibilityService() {
         }
 
         if (AdvancedPrefs.exploreVibration(this)) AdvancedPrefs.vibrate(this)
+        SoundScheme.play(this, target)
 
         val label = describeNode(target)
 
@@ -364,6 +367,7 @@ class ReaderService : AccessibilityService() {
             return
         }
 
+        SoundScheme.play(this, node)
         val label = describeNode(node)
         val indication = updateFocusMode(node)
         val spoken = if (indication != null) label + SEPARATOR + indication else label
@@ -575,9 +579,10 @@ class ReaderService : AccessibilityService() {
             }
             "INCREASE_VOLUME" -> adjustVolume(true)
             "DECREASE_VOLUME" -> adjustVolume(false)
-            "COPY" -> performOnFocus(AccessibilityNodeInfo.ACTION_COPY)
-            "CUT" -> performOnFocus(AccessibilityNodeInfo.ACTION_CUT)
-            "PASTE" -> performOnFocus(AccessibilityNodeInfo.ACTION_PASTE)
+            "OPEN_TUTORIAL" -> openTutorial()
+            "COPY" -> performClipboardAction(AccessibilityNodeInfo.ACTION_COPY, R.string.reader_copied)
+            "CUT" -> performClipboardAction(AccessibilityNodeInfo.ACTION_CUT, R.string.reader_cut)
+            "PASTE" -> performClipboardAction(AccessibilityNodeInfo.ACTION_PASTE, R.string.reader_pasted)
             else -> {
                 DiagnosticLog.add("gesture action not available here: " + actionId)
                 say(UNAVAILABLE)
@@ -595,6 +600,55 @@ class ReaderService : AccessibilityService() {
         } catch (t: Throwable) {
             Log.e(TAG, "open menu failed", t)
         }
+    }
+
+    private fun openTutorial() {
+        try {
+            val intent = Intent(this, TutorialActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (t: Throwable) {
+            Log.e(TAG, "open tutorial failed", t)
+        }
+    }
+
+    /**
+     * Copy, cut and paste through the focused control, then say what happened. NVDA on Windows
+     * says nothing after these keys; here the result is announced so the user knows it worked.
+     */
+    private fun performClipboardAction(action: Int, messageRes: Int) {
+        val node = currentFocused() ?: run {
+            say(NO_ELEMENT)
+            return
+        }
+        val done = try {
+            node.performAction(action)
+        } catch (t: Throwable) {
+            Log.w(TAG, "clipboard action " + action + " failed", t)
+            false
+        }
+        if (!done) say(NO_ELEMENT) else say(getString(messageRes))
+    }
+
+    /** Stops a voice message that keeps recording without touching Send or Pause. */
+    fun stopVoiceRecording(): Boolean {
+        val stopped = try {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        } catch (t: Throwable) {
+            Log.w(TAG, "stop recording back failed", t)
+            false
+        }
+        try {
+            speech?.stop()
+        } catch (t: Throwable) {
+        }
+        try {
+            Python.getInstance().getModule("reader").callAttr("cancel_speech")
+        } catch (t: Throwable) {
+            Log.w(TAG, "stop recording cancel failed", t)
+        }
+        say(getString(R.string.reader_voice_stopped))
+        return stopped
     }
 
     private fun performOnFocus(action: Int) {
@@ -1151,6 +1205,7 @@ class ReaderService : AccessibilityService() {
             val manager = getSystemService(CLIPBOARD_SERVICE) as? android.content.ClipboardManager
             manager?.setPrimaryClip(android.content.ClipData.newPlainText(CLIP_LABEL, lastSpoken))
             DiagnosticLog.add("copied last spoken, " + lastSpoken.length + " chars")
+            say(getString(R.string.reader_copied))
         } catch (t: Throwable) {
             DiagnosticLog.add("copy last spoken failed: " + t)
         }
@@ -1174,7 +1229,6 @@ class ReaderService : AccessibilityService() {
         lastSpoken = text
         if (!voiceFeedback) return
         if (isRepeat(text)) return
-        stopStartSound()
 
         // A new element interrupts whatever is still being spoken: the finger must win.
         try {
@@ -1239,6 +1293,11 @@ class ReaderService : AccessibilityService() {
         }
         if (!node.isEnabled && !mentions(label, getString(R.string.reader_state_disabled))) {
             parts.add(getString(R.string.reader_state_disabled))
+        }
+        if (AdvancedPrefs.speakHints(this) && node.isClickable && node.isEnabled &&
+            !node.isEditable && !node.isPassword &&
+            !mentions(label, getString(R.string.hint_double_tap))) {
+            parts.add(getString(R.string.hint_double_tap))
         }
 
         return limit(parts.joinToString(SEPARATOR))
@@ -1422,6 +1481,30 @@ class ReaderService : AccessibilityService() {
      * Speech must stop through NVDA's own cancel path, so its queue and the sink agree afterwards,
      * and the Android engine must stop too because both can be talking.
      */
+    /**
+     * Volume keys as reader shortcuts, when the switch in Advanced settings is on. The key is
+     * consumed so it does not also change the phone's media volume unless the user mapped it to
+     * volume up or down.
+     */
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (!AdvancedPrefs.volumeKeyShortcuts(this)) return super.onKeyEvent(event)
+        val action = when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> AdvancedPrefs.volumeUpAction(this)
+            KeyEvent.KEYCODE_VOLUME_DOWN -> AdvancedPrefs.volumeDownAction(this)
+            else -> return super.onKeyEvent(event)
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            navHandler?.post {
+                try {
+                    runGestureAction(action)
+                } catch (t: Throwable) {
+                    Log.e(TAG, "volume shortcut failed: " + action, t)
+                }
+            }
+        }
+        return true
+    }
+
     override fun onInterrupt() {
         DiagnosticLog.add("reader interrupted, cancelling speech")
         try {
@@ -1454,6 +1537,7 @@ class ReaderService : AccessibilityService() {
     override fun onDestroy() {
         if (!isReaderEnabled()) playExitSound("destroyed")
         stopStartSound()
+        SoundScheme.release()
         eventQueue?.shutdown()
         eventQueue = null
         stopNavigationThread()
@@ -1480,12 +1564,12 @@ class ReaderService : AccessibilityService() {
 
     private companion object {
         // Same tag as SpeechController so both kinds of line reach the same log report.
-        const val TAG = "TalkingEye"
+        const val TAG = "NVDroid"
 
-        const val NAV_THREAD_NAME = "talkingeye-nav"
+        const val NAV_THREAD_NAME = "nvdroid-nav"
         const val SAY_ALL_THREAD_NAME = "nvda-say-all"
         const val TYPING_DEDUPE_MS = 700L
-        const val CLIP_LABEL = "Talking Eye"
+        const val CLIP_LABEL = "NV Droid"
         val SCROLL_COMMANDS = setOf(
             "SCROLL_FORWARD",
             "SCROLL_BACK",

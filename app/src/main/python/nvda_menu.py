@@ -14,7 +14,7 @@ import port_i18n
 # kind is one of: section (open a screen here), command (run a command), info (speak something),
 # unavailable (say why), header (a group title).
 ITEMS = [
-	('menu', 'NVDA menu', 0, 'header', '', ''),
+	('menu', 'NV Droid menu', 0, 'header', '', ''),
 	('preferences', 'Preferences', 1, 'header', 'preferences', ''),
 	('settings_speech', 'Speech', 2, 'section', 'settings_speech', ''),
 	('settings_gestures', 'Input gestures...', 2, 'section', 'gestures', ''),

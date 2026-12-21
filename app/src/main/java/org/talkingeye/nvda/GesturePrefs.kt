@@ -35,6 +35,7 @@ internal object GesturePrefs {
     private val ALIASES = mapOf(
         "TALKBACK_BREAKOUT" to "OPEN_NVDA_MENU",
         "PAUSE_FEEDBACK" to "PAUSE_OR_RESUME_FEEDBACK",
+        "TUTORIAL" to "OPEN_TUTORIAL",
     )
 
     fun assign(context: Context, gestureId: String, commandId: String) {
@@ -59,6 +60,6 @@ internal object GesturePrefs {
         "SCROLL_FORWARD", "SCROLL_BACK", "SCROLL_UP", "SCROLL_DOWN", "SCROLL_LEFT", "SCROLL_RIGHT",
         "HOME", "BACK", "OVERVIEW", "NOTIFICATIONS", "QUICK_SETTINGS", "ANNOUNCE_CURRENT_TIME_AND_DATE",
         "ANNOUNCE_BATTERY_STATE", "ANNOUNCE_CURRENT_TITLE", "INCREASE_VOLUME", "DECREASE_VOLUME",
-        "COPY", "CUT", "PASTE", "SAVE_CONFIGURATION", "OPEN_NVDA_MENU",
+        "COPY", "CUT", "PASTE", "SAVE_CONFIGURATION", "OPEN_NVDA_MENU", "OPEN_TUTORIAL",
     )
 }

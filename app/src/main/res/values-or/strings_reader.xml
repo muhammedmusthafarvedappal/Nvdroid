@@ -28,7 +28,7 @@
     <string name="settings_close">ପଛକୁ</string>
     <string name="settings_needs_reader">ସେଟିଂସ୍ କାମ କରିବାକୁ ପ୍ରଥମେ ସ୍କ୍ରିନ୍ ରିଡର୍ ଚାଲୁ କରନ୍ତୁ</string>
     <string name="ui_open_gestures">ଆଙ୍ଗଠା</string>
-    <string name="ui_open_menu">NVDA ମେନୁ</string>
+    <string name="ui_open_menu">NV Droid ମେନୁ</string>
     <string name="settings_install_yes">ଇନଷ୍ଟଲ୍</string>
     <string name="settings_install_no">ବାତିଲ୍</string>
     <string name="reader_no_element">କୌଣସି ଉପାଦାନ ନାହିଁ</string>

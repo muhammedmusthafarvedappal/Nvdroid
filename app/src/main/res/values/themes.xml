@@ -1,8 +1,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <!-- Base application theme. -->
+  <!-- Base application theme: compact, rounded Material 3 in the logo's green and violet. -->
   <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-    <!-- Customize your theme here. -->
-    <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <item name="colorPrimary">@color/nv_brand_green</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
+    <item name="colorPrimaryContainer">#C8F2C8</item>
+    <item name="colorOnPrimaryContainer">@color/nv_on_surface</item>
+    <item name="colorSecondary">@color/nv_brand_violet</item>
+    <item name="colorOnSecondary">#FFFFFF</item>
+    <item name="colorSecondaryContainer">#EAD9FF</item>
+    <item name="colorOnSecondaryContainer">@color/nv_on_surface</item>
+    <item name="colorTertiary">@color/nv_brand_lime</item>
+    <item name="android:colorBackground">@color/nv_surface</item>
+    <item name="colorSurface">@color/nv_surface</item>
+    <item name="colorOnSurface">@color/nv_on_surface</item>
+    <item name="android:statusBarColor">@color/nv_brand_green_dark</item>
+    <item name="android:windowLightStatusBar">false</item>
   </style>
 
   <style name="AppTheme" parent="Base.AppTheme" />

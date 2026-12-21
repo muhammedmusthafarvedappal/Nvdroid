@@ -76,7 +76,8 @@ COMMANDS = [
 	("CUT", "Cut", "nvda"),
 	("PASTE", "Paste", "nvda"),
 	("SAVE_CONFIGURATION", "Save configuration", "nvda"),
-	("OPEN_NVDA_MENU", "Show NVDA menu", "nvda"),
+	("OPEN_NVDA_MENU", "Show NV Droid menu", "nvda"),
+	("OPEN_TUTORIAL", "Open tutorial", "port"),
 ]
 
 _BY_ID = {command[0]: command for command in COMMANDS}

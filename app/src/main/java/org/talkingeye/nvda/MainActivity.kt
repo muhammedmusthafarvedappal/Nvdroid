@@ -92,8 +92,17 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AdvancedSettingsActivity::class.java))
         }
 
+        val tutorialButton = Button(this).apply {
+            text = getString(R.string.ui_open_tutorial)
+            isFocusable = true
+        }
+        tutorialButton.setOnClickListener {
+            startActivity(Intent(this, TutorialActivity::class.java))
+        }
+
         val aboutButton = Button(this).apply {
             text = getString(R.string.ui_open_about)
+            isFocusable = true
         }
         aboutButton.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
@@ -111,9 +120,17 @@ class MainActivity : AppCompatActivity() {
         }
         saveButton.setOnClickListener { requestSaveReport() }
 
+        val density = resources.displayMetrics.density
+        val pad = (16 * density).toInt()
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 64, 32, 32)
+            setPadding(pad, (24 * density).toInt(), pad, pad)
+            addView(TextView(this@MainActivity).apply {
+                text = getString(R.string.app_name)
+                textSize = 26f
+                isFocusable = true
+                setPadding(0, 0, 0, (8 * density).toInt())
+            })
             addView(state)
             addView(accessibilityButton)
             addView(speechButton)
@@ -124,6 +141,7 @@ class MainActivity : AppCompatActivity() {
             addView(nvdaSettingsButton)
             addView(preferencesButton)
             addView(advancedButton)
+            addView(tutorialButton)
             addView(aboutButton)
             addView(saveButton)
         }
@@ -231,6 +249,6 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val REQUEST_SAVE_REPORT = 1001
         const val REPORT_MIME_TYPE = "text/plain"
-        const val REPORT_FILE_PREFIX = "talking-eye-nvda-report"
+        const val REPORT_FILE_PREFIX = "NV-Droid-report"
     }
 }

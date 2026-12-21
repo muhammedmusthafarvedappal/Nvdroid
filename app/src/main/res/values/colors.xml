@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <!-- Palette taken from the NV Droid logo: deep green, lime accent, violet. -->
+    <color name="ic_launcher_background">#071A0C</color>
+    <color name="nv_brand_green">#2E9E3E</color>
+    <color name="nv_brand_green_dark">#1B6E2A</color>
+    <color name="nv_brand_lime">#7BE04A</color>
+    <color name="nv_brand_violet">#6B2FB5</color>
+    <color name="nv_surface">#F4FBF4</color>
+    <color name="nv_surface_dark">#0C1610</color>
+    <color name="nv_on_surface">#12251A</color>
+    <color name="nv_on_surface_dark">#E6F2E8</color>
+</resources>

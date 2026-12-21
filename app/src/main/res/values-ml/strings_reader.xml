@@ -29,7 +29,7 @@
     <string name="settings_needs_reader">ക്രമീകരണങ്ങൾ പ്രവർത്തിക്കാൻ ആദ്യം സ്ക്രീൻ റീഡർ ഓൺ ചെയ്യുക</string>
     <string name="settings_reader_off_warning">സ്ക്രീൻ റീഡർ ഇപ്പോൾ പ്രവർത്തിക്കുന്നില്ല, അതിനാൽ ഈ ക്രമീകരണങ്ങൾ പ്രാബല്യത്തിൽ വരില്ല. ആദ്യം ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങളിൽ നിന്ന് അത് ഓൺ ചെയ്യുക.</string>
     <string name="ui_open_gestures">ആംഗ്യങ്ങൾ</string>
-    <string name="ui_open_menu">NVDA മെനു</string>
+    <string name="ui_open_menu">NV Droid മെനു</string>
     <string name="settings_install_yes">ഇൻസ്റ്റാൾ ചെയ്യുക</string>
     <string name="settings_install_no">റദ്ദാക്കുക</string>
     <string name="reader_no_element">ഘടകമില്ല</string>
@@ -37,4 +37,68 @@
     <string name="reader_gesture_unavailable">ഈ ആംഗ്യം ഇവിടെ ലഭ്യമല്ല</string>
     <string name="reader_voice_on">സംസാരം ഓൺ</string>
     <string name="reader_voice_off">സംസാരം ഓഫ്</string>
+
+    <!-- 1.5.0 Malayalam additions -->
+    <string name="ui_open_tutorial">ട്യൂട്ടോറിയൽ</string>
+    <string name="tutorial_title">ട്യൂട്ടോറിയൽ</string>
+    <string name="tutorial_step">ഘട്ടം %1$d</string>
+    <string name="tutorial_intro">NV Droid ഉപയോഗിക്കുന്നതിനുള്ള ഘട്ടം ഘട്ടമായുള്ള ഗൈഡ്. ഓരോ ഘട്ടവും ചെറുതാണ്, സ്ക്രീൻ റീഡറിന് വായിച്ചു തരാം.</string>
+    <string name="hint_double_tap">സജീവമാക്കാൻ ഇരട്ടി ടാപ്പ് ചെയ്യുക</string>
+    <string name="reader_copied">കോപ്പി ചെയ്തു</string>
+    <string name="reader_cut">കട്ട് ചെയ്തു</string>
+    <string name="reader_pasted">പേസ്റ്റ് ചെയ്തു</string>
+    <string name="reader_voice_stopped">വോയ്സ് റെക്കോർഡിംഗ് നിർത്തി</string>
+    <string name="accessibility_service_description">NV Droid സ്ക്രീൻ റീഡർ: സ്ക്രീൻ ഉറക്കെ വായിക്കുകയും വിരലിനടിയിലുള്ളത് വിവരിക്കുകയും ചെയ്യുന്നു. സ്പർശ ആംഗ്യങ്ങളും ഹാർഡ്‌വെയർ കീകളും ഉപയോഗിച്ച് ഫോൺ നിയന്ത്രിക്കാം.</string>
+    <string name="about_copyright">© 2026 മുഹമ്മദ് മുസ്തഫ ആർ വി, എടപ്പാൾ. ഓൾ റൈറ്റ്സ് റിസർവ്ഡ്.</string>
+    <string name="about_section_article">NV Droid നെക്കുറിച്ച്</string>
+    <string name="about_article">NV Droid കാഴ്ച വൈകല്യമുള്ള ഉപയോക്താക്കൾക്കായി നിർമ്മിച്ച ആൻഡ്രോയിഡ് സ്ക്രീൻ റീഡറാണ്. NVDA സ്ക്രീൻ റീഡർ എൻജിൻ ആൻഡ്രോയിഡ് ഫോണുകളിലേക്ക് എത്തിക്കുന്നതിലൂടെ സ്ക്രീൻ ഉറക്കെ വായിക്കപ്പെടുന്നു, വിരലിനടിയിലുള്ള നിയന്ത്രണങ്ങൾ വിവരിക്കപ്പെടുന്നു, സ്പർശ ആംഗ്യങ്ങളും ഹാർഡ്‌വെയർ കീകളും കീബോർഡുകളും ഉപയോഗിച്ച് ഫോൺ പ്രവർത്തിപ്പിക്കാം.
+
+ടച്ച് എക്സ്പ്ലോറേഷൻ, NVDA ശൈലിയിലുള്ള ഒബ്ജക്റ്റ് റിവ്യൂ നാവിഗേഷൻ, ബ്രൗസ് മോഡ്, ഡോക്യുമെന്റ് നാവിഗേഷൻ, സ്പീച്ച് ക്രമീകരണങ്ങൾ, ആംഗ്യ നിയമനം, സ്പീച്ച് ഡിക്ഷണറികൾ, NVDA ആഡ്-ഓണുകൾ എന്നിവ NV Droid പിന്തുണയ്ക്കുന്നു. ആൻഡ്രോയിഡിനായി പുതുതായി എഴുതിയ ലളിതവും വ്യക്തവുമായ ഇന്റർഫേസാണിത്.
+
+ഇത് ഒരു ബീറ്റ പതിപ്പാണ്. സവിശേഷതകൾ മാറിയേക്കാം, ചില ഭാഗങ്ങൾ അപൂർണ്ണമായിരിക്കാം. നിങ്ങളുടെ അഭിപ്രായം അടുത്ത പതിപ്പ് മെച്ചപ്പെടുത്താൻ സഹായിക്കും.</string>
+    <string name="about_section_community">NVDA ഇന്ത്യൻ കമ്മ്യൂണിറ്റി</string>
+    <string name="about_community_text">NVDA ഇന്ത്യൻ കമ്മ്യൂണിറ്റിയിലേക്ക് സ്വാഗതം! NVDA ഉം NV Droid ഉം ഉപയോഗിക്കുന്ന എല്ലാവർക്കും സ്ക്രീൻ റീഡറുകളെക്കുറിച്ച് അറിയാൻ ആഗ്രഹിക്കുന്നവർക്കും ഈ ഗ്രൂപ്പ് സ്വന്തമാണ്. എല്ലാ അംഗങ്ങളെയും ആത്മാർത്ഥമായി സ്വാഗതം ചെയ്യുന്നു: സംശയങ്ങൾ ചോദിക്കൂ, നുറുങ്ങുകൾ പങ്കിടൂ, പരസ്പരം സഹായിക്കൂ. കമ്മ്യൂണിറ്റി ടെലിഗ്രാമിൽ ആണ്: https://t.me/nvda11blindsexp11</string>
+    <string name="about_community_link">https://t.me/nvda11blindsexp11</string>
+    <string name="about_open_community">ടെലിഗ്രാമിൽ NVDA ഇന്ത്യൻ കമ്മ്യൂണിറ്റി തുറക്കുക</string>
+    <string name="about_creator_detail">നിർമ്മാണം: മുഹമ്മദ് മുസ്തഫ ആർ വി, എടപ്പാൾ</string>
+    <string name="advanced_section_sounds">ശബ്ദങ്ങൾ</string>
+    <string name="advanced_sound_schemes">സൗണ്ട് സ്കീമുകൾ</string>
+    <string name="advanced_sound_schemes_note">നിങ്ങൾ സ്പർശിക്കുന്നതോ ഫോക്കസ് ചെയ്യുന്നതോ ആയ നിയന്ത്രണത്തിന്റെ തരം അനുസരിച്ച് കാർട്ടൂൺ ശബ്ദങ്ങൾ പ്ലേ ചെയ്യുക.</string>
+    <string name="advanced_section_shortcuts">ഷോർട്ട്കട്ടുകളും ഇൻപുട്ടും</string>
+    <string name="advanced_volume_shortcuts">വോള്യം കീ ഷോർട്ട്കട്ടുകൾ</string>
+    <string name="advanced_volume_up">വോള്യം അപ്പ് കീ</string>
+    <string name="advanced_volume_down">വോള്യം ഡൗൺ കീ</string>
+    <string name="advanced_volume_increase">വോള്യം കൂട്ടുക</string>
+    <string name="advanced_volume_decrease">വോള്യം കുറയ്ക്കുക</string>
+    <string name="advanced_volume_next">അടുത്ത ഇനം</string>
+    <string name="advanced_volume_previous">മുൻ ഇനം</string>
+    <string name="advanced_volume_read_top">മുകളിൽ നിന്ന് വായിക്കുക</string>
+    <string name="advanced_volume_pause">സംസാരം താൽക്കാലികമായി നിർത്തുക/തുടരുക</string>
+    <string name="advanced_speak_hints">ഉപയോഗ നിർദ്ദേശങ്ങൾ വായിക്കുക</string>
+    <string name="advanced_speak_hints_note">സജീവമാക്കാവുന്ന നിയന്ത്രണങ്ങളിൽ "സജീവമാക്കാൻ ഇരട്ടി ടാപ്പ് ചെയ്യുക" പോലുള്ള നിർദ്ദേശങ്ങൾ പറയുക.</string>
+    <string name="advanced_keyboard_tap">കീബോർഡ് ടാപ്പ് മോഡ്</string>
+    <string name="advanced_tap_single">ഒറ്റ ടാപ്പ്</string>
+    <string name="advanced_tap_double">ഇരട്ടി ടാപ്പ്</string>
+    <string name="advanced_section_controls">വോയ്സ് സന്ദേശങ്ങളും കോളുകളും</string>
+    <string name="advanced_stop_recording">വോയ്സ് സന്ദേശ റെക്കോർഡിംഗ് നിർത്തുക</string>
+    <string name="advanced_stop_recording_note">അയയ്ക്കുക അല്ലെങ്കിൽ താൽക്കാലികമായി നിർത്തുക എന്നതിൽ സ്പർശിക്കാതെ തുടർന്ന് റെക്കോർഡ് ചെയ്യുന്ന വോയ്സ് സന്ദേശം നിർത്തുന്നു.</string>
+    <string name="advanced_stop_recording_done">വോയ്സ് റെക്കോർഡിംഗ് നിർത്തി</string>
+    <string name="advanced_stop_recording_unavailable">സ്ക്രീൻ റീഡർ പ്രവർത്തിക്കുന്നില്ല</string>
+    <string name="nvda_store_search_action">തിരയുക</string>
+    <string name="settings_install_about_addon">ആഡ്-ഓണിനെക്കുറിച്ച്</string>
+    <string name="settings_install_details">%1$s (%2$s)
+പതിപ്പ്: %3$s
+വിവരണം: %4$s
+രചയിതാവ്: %5$s</string>
+    <string name="settings_install_about_body">%1$s (%2$s)
+പതിപ്പ്: %3$s
+രചയിതാവ്: %4$s
+
+വിവരണം: %5$s</string>
+    <string name="about_section_contact">ബന്ധപ്പെടുക</string>
+    <string name="about_email">ഇമെയിൽ: %1$s</string>
+    <string name="about_open_email">ഇമെയിൽ അയക്കുക</string>
+    <string name="about_telegram">ടെലിഗ്രാം: %1$s</string>
+    <string name="about_open_telegram">ടെലിഗ്രാം കോൺടാക്ട് തുറക്കുക</string>
+
 </resources>

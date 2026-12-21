@@ -24,6 +24,13 @@ object AdvancedPrefs {
     private const val KEY_STARTUP_VIBRATION = "startup_vibration"
     private const val KEY_EXIT_SOUND = "exit_sound"
     private const val KEY_STRENGTH = "vibration_strength"
+    private const val KEY_SOUND_SCHEMES = "sound_schemes"
+    private const val KEY_VOLUME_SHORTCUTS = "volume_key_shortcuts"
+    private const val KEY_VOLUME_UP_ACTION = "volume_up_action"
+    private const val KEY_VOLUME_DOWN_ACTION = "volume_down_action"
+    private const val KEY_SPEAK_HINTS = "speak_hints"
+    private const val KEY_KEYBOARD_TAP_MODE = "keyboard_tap_mode"
+    private const val KEY_VOICE_RECORD_STOP = "voice_record_stop"
 
     const val STRENGTH_SHORT = "short"
     const val STRENGTH_MEDIUM = "medium"
@@ -38,18 +45,17 @@ object AdvancedPrefs {
         prefs(context).edit().putBoolean(KEY_VIBRATION, value).apply()
     }
 
-    fun exploreVibration(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_EXPLORE_VIBRATION, false)
+    // One master vibration switch covers exploration, screen changes and startup. The old
+    // per-item keys stay in prefs only so an old install does not crash on read; they no longer
+    // control anything on their own.
+    fun exploreVibration(context: Context): Boolean = vibration(context)
 
-    fun setExploreVibration(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(KEY_EXPLORE_VIBRATION, value).apply()
-    }
+    fun screenChangeVibration(context: Context): Boolean = vibration(context)
 
-    fun screenChangeVibration(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_SCREEN_VIBRATION, false)
+    fun soundSchemes(context: Context): Boolean = prefs(context).getBoolean(KEY_SOUND_SCHEMES, true)
 
-    fun setScreenChangeVibration(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SCREEN_VIBRATION, value).apply()
+    fun setSoundSchemes(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SOUND_SCHEMES, value).apply()
     }
 
     fun startupSound(context: Context): Boolean = prefs(context).getBoolean(KEY_STARTUP_SOUND, true)
@@ -64,12 +70,67 @@ object AdvancedPrefs {
         prefs(context).edit().putBoolean(KEY_EXIT_SOUND, value).apply()
     }
 
-    fun startupVibration(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_STARTUP_VIBRATION, false)
+    fun startupVibration(context: Context): Boolean = vibration(context)
 
-    fun setStartupVibration(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(KEY_STARTUP_VIBRATION, value).apply()
+    fun volumeKeyShortcuts(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_VOLUME_SHORTCUTS, false)
+
+    fun setVolumeKeyShortcuts(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_VOLUME_SHORTCUTS, value).apply()
     }
+
+    const val VOLUME_ACTION_INCREASE = "INCREASE_VOLUME"
+    const val VOLUME_ACTION_DECREASE = "DECREASE_VOLUME"
+    const val VOLUME_ACTION_NEXT = "NEXT"
+    const val VOLUME_ACTION_PREVIOUS = "PREVIOUS"
+    const val VOLUME_ACTION_READ_TOP = "READ_FROM_TOP"
+    const val VOLUME_ACTION_PAUSE = "PAUSE_OR_RESUME_FEEDBACK"
+
+    val VOLUME_ACTIONS = listOf(
+        VOLUME_ACTION_INCREASE,
+        VOLUME_ACTION_DECREASE,
+        VOLUME_ACTION_NEXT,
+        VOLUME_ACTION_PREVIOUS,
+        VOLUME_ACTION_READ_TOP,
+        VOLUME_ACTION_PAUSE,
+    )
+
+    fun volumeUpAction(context: Context): String {
+        val value = prefs(context).getString(KEY_VOLUME_UP_ACTION, VOLUME_ACTION_INCREASE) ?: VOLUME_ACTION_INCREASE
+        return if (value in VOLUME_ACTIONS) value else VOLUME_ACTION_INCREASE
+    }
+
+    fun volumeDownAction(context: Context): String {
+        val value = prefs(context).getString(KEY_VOLUME_DOWN_ACTION, VOLUME_ACTION_DECREASE) ?: VOLUME_ACTION_DECREASE
+        return if (value in VOLUME_ACTIONS) value else VOLUME_ACTION_DECREASE
+    }
+
+    fun setVolumeUpAction(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_VOLUME_UP_ACTION, value).apply()
+    }
+
+    fun setVolumeDownAction(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_VOLUME_DOWN_ACTION, value).apply()
+    }
+
+    fun speakHints(context: Context): Boolean = prefs(context).getBoolean(KEY_SPEAK_HINTS, false)
+
+    fun setSpeakHints(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SPEAK_HINTS, value).apply()
+    }
+
+    const val TAP_SINGLE = "single"
+    const val TAP_DOUBLE = "double"
+
+    fun keyboardTapMode(context: Context): String {
+        val value = prefs(context).getString(KEY_KEYBOARD_TAP_MODE, TAP_SINGLE) ?: TAP_SINGLE
+        return if (value == TAP_DOUBLE) TAP_DOUBLE else TAP_SINGLE
+    }
+
+    fun setKeyboardTapMode(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_KEYBOARD_TAP_MODE, value).apply()
+    }
+
 
     fun strength(context: Context): String {
         val value = prefs(context).getString(KEY_STRENGTH, STRENGTH_SHORT) ?: STRENGTH_SHORT
@@ -89,6 +150,7 @@ object AdvancedPrefs {
 
     /** One short-and-safe vibration pulse, if the device has a vibrator. */
     fun vibrate(context: Context, durationMs: Long = pulseMs(context)) {
+        if (!vibration(context)) return
         val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
             manager?.defaultVibrator

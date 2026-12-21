@@ -725,7 +725,7 @@ class SpeechController(appContext: Context) {
     }
 
     private companion object {
-        const val TAG = "TalkingEye"
+        const val TAG = "NVDroid"
         const val DIAGNOSTICS_ENABLED = false
         const val DIAG_CLIP_LABEL = "talkingeye-diagnostic"
         const val UTTERANCE_PREFIX = "talkingeye-"

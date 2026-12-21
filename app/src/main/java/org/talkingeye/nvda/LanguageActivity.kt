@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import org.talkingeye.nvda.settings.SettingsControls
 
 /**
- * The language picker: English (default), Arabic, Malayalam, Odia, Russian, Persian, Ukrainian.
+ * The language picker: every language NVDA supports, with English first as the default.
  *
  * Each row says the language in its own script and its English name. Choosing one applies it at
  * once to the whole app (resources, port strings and speech) and the screen rebuilds in the new
@@ -31,6 +31,8 @@ class LanguageActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
         }
+        // Back at the top, before the note and the language list.
+        column.addView(SettingsControls.actionButton(this, getString(R.string.settings_close)) { finish() })
         note = SettingsControls.paragraph(this, getString(R.string.language_note))
         column.addView(note)
         buildRows()
@@ -38,8 +40,8 @@ class LanguageActivity : AppCompatActivity() {
     }
 
     private fun buildRows() {
-        // Remove every row after the note so a rebuild after a change leaves one set of rows.
-        while (column.childCount > 1) column.removeViewAt(column.childCount - 1)
+        // Remove every row after the back button and note so a rebuild leaves one set of rows.
+        while (column.childCount > 2) column.removeViewAt(column.childCount - 1)
         val current = LanguagePrefs.current(this)
         for (language in LanguagePrefs.languages) {
             val label = LanguagePrefs.label(this, language.code)
@@ -58,8 +60,6 @@ class LanguageActivity : AppCompatActivity() {
             }
             column.addView(row)
         }
-        val back = SettingsControls.actionButton(this, getString(R.string.settings_close)) { finish() }
-        column.addView(back)
     }
 
     private fun choose(code: String) {

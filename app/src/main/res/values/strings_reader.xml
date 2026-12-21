@@ -112,8 +112,8 @@
     <string name="settings_gesture_reason_android14">Requires Android 14 or newer, and this device is older</string>
 
     <!-- NVDA: "NVDA menu". The rest is app text. -->
-    <string name="ui_open_menu">NVDA menu</string>
-    <string name="settings_menu_title">NVDA menu</string>
+    <string name="ui_open_menu">NV Droid menu</string>
+    <string name="settings_menu_title">NV Droid menu</string>
     <string name="settings_port_command"> (from this app)</string>
     <string name="settings_submenu">%1$s, submenu</string>
     <string name="settings_unavailable_item">%1$s: unavailable, %2$s</string>
@@ -184,7 +184,7 @@ All installed engines:
     <string name="store_server_error">The server returned code %1$d</string>
     <string name="store_download_failed">Could not download the add-on: %1$s</string>
     <string name="diagnostic_log_empty">No log yet</string>
-    <string name="diagnostic_log_header">"# NV Droid log. It may contain app and file names that were opened, and error messages.\n# It does not contain text read from the screen or what you type.\n"</string>
+    <string name="diagnostic_log_header">"# Original NV Droid log. It may contain app and file names that were opened, and error messages.\n# It does not contain text read from the screen or what you type.\n"</string>
     <string name="diagnostic_log_export_failed">Could not export the log</string>
 
     <!-- About screen. Its text is part of the app's identity and stays in English. -->
@@ -217,5 +217,65 @@ All installed engines:
     <string name="advanced_startup_sound">Startup sound</string>
     <string name="advanced_exit_sound">Exit sound</string>
     <string name="advanced_startup_vibration">Vibrate when NV Droid starts</string>
+
+    <!-- 1.5.0 additions -->
+    <string name="ui_open_tutorial">Tutorial</string>
+    <string name="tutorial_title">Tutorial</string>
+    <string name="tutorial_step">Step %1$d</string>
+    <string name="tutorial_intro">A step-by-step guide to using NV Droid. Each step is short and can be read aloud by the screen reader.</string>
+    <string name="hint_double_tap">Double tap to activate</string>
+    <string name="reader_copied">Copied</string>
+    <string name="reader_cut">Cut</string>
+    <string name="reader_pasted">Pasted</string>
+    <string name="reader_voice_stopped">Voice recording stopped</string>
+    <string name="accessibility_service_description">NV Droid screen reader: reads the screen aloud, describes what is under your finger, and lets you move, click, scroll and control your phone with touch gestures and hardware keys.</string>
+    <string name="about_copyright">© 2026 Muhammed Musthafa R V Edappal. All rights reserved.</string>
+    <string name="about_section_article">About NV Droid</string>
+    <string name="about_article">NV Droid is an Android screen reader made for blind and low-vision users. It brings the NVDA screen reader engine to Android phones, so the screen is read aloud, controls are described as you explore them with your finger, and the phone can be used with touch gestures, hardware keys and keyboards.
+
+NV Droid supports touch exploration, NVDA-style object and review navigation, browse mode, document navigation, speech settings, input gesture assignment, speech dictionaries, and NVDA add-ons. The interface is written from scratch for Android, with large, focusable controls and clear spoken labels.
+
+This is a beta version. Features may change and some parts may still be incomplete. Your feedback helps make the next version better.</string>
+    <string name="about_section_community">NVDA Indian Community</string>
+    <string name="about_community_text">Welcome to the NVDA Indian Community! This group is for everyone who uses NVDA and NV Droid, and for anyone who wants to learn about screen readers. All members are warmly welcome: ask questions, share tips and help each other. The community is on Telegram and the link is https://t.me/nvda11blindsexp11</string>
+    <string name="about_community_link">https://t.me/nvda11blindsexp11</string>
+    <string name="about_open_community">Open NVDA Indian Community on Telegram</string>
+    <string name="about_creator_detail">Created by Muhammed Musthafa R V Edappal</string>
+    <string name="about_section_contact">Contact</string>
+    <string name="about_email">Email: %1$s</string>
+    <string name="about_open_email">Send email</string>
+    <string name="about_telegram">Telegram: %1$s</string>
+    <string name="about_open_telegram">Open Telegram contact</string>
+
+    <string name="advanced_section_sounds">Sounds</string>
+    <string name="advanced_sound_schemes">Sound schemes</string>
+    <string name="advanced_sound_schemes_note">Play cartoon sounds for the type of control you touch or focus.</string>
+    <string name="advanced_section_shortcuts">Shortcuts and input</string>
+    <string name="advanced_volume_shortcuts">Volume key shortcuts</string>
+    <string name="advanced_volume_up">Volume up key</string>
+    <string name="advanced_volume_down">Volume down key</string>
+    <string name="advanced_volume_increase">Increase volume</string>
+    <string name="advanced_volume_decrease">Decrease volume</string>
+    <string name="advanced_volume_next">Next item</string>
+    <string name="advanced_volume_previous">Previous item</string>
+    <string name="advanced_volume_read_top">Read from top</string>
+    <string name="advanced_volume_pause">Pause or resume speech</string>
+    <string name="advanced_speak_hints">Speak usage hints</string>
+    <string name="advanced_speak_hints_note">Say hints such as "Double tap to activate" on controls that can be activated.</string>
+    <string name="advanced_keyboard_tap">Keyboard tap mode</string>
+    <string name="advanced_tap_single">Single tap</string>
+    <string name="advanced_tap_double">Double tap</string>
+    <string name="advanced_section_controls">Voice messages and calls</string>
+    <string name="advanced_stop_recording">Stop voice message recording</string>
+    <string name="advanced_stop_recording_note">Stops a voice message that keeps recording without touching Send or Pause.</string>
+    <string name="advanced_stop_recording_done">Voice recording stopped</string>
+    <string name="advanced_stop_recording_unavailable">The screen reader is not running</string>
+    <string name="nvda_store_search_action">Search</string>
+    <string name="settings_install_about_addon">About add-on</string>
+    <string name="settings_install_about_body">%1$s (%2$s)
+Version: %3$s
+Author: %4$s
+
+Description: %5$s</string>
 
 </resources>

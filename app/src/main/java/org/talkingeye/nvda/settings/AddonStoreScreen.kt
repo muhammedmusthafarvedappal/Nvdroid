@@ -6,6 +6,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -78,6 +79,15 @@ class AddonStoreScreen(private val activity: AppCompatActivity) {
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
 
+        // Back is at the top of the screen, as on every other NV Droid screen.
+        root.addView(
+            Button(activity).apply {
+                text = activity.getString(R.string.nvda_store_close)
+                contentDescription = text
+                setOnClickListener { activity.finish() }
+            },
+            wrap(),
+        )
         root.addView(
             TextView(activity).apply {
                 text = activity.getString(R.string.nvda_store_title)
@@ -111,7 +121,14 @@ class AddonStoreScreen(private val activity: AppCompatActivity) {
             isFocusable = true
             isFocusableInTouchMode = true
             inputType = 0
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
             setText(query)
+        }
+        fun applySearch() {
+            query = search.text?.toString().orEmpty()
+            renderList()
+            renderStatus()
+            focusFirst()
         }
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -124,7 +141,28 @@ class AddonStoreScreen(private val activity: AppCompatActivity) {
                 renderStatus()
             }
         })
-        root.addView(search, wrap())
+        search.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
+                applySearch()
+                true
+            } else {
+                false
+            }
+        }
+        val searchRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(search, LinearLayout.LayoutParams(0, WRAP, 1f))
+            addView(
+                Button(activity).apply {
+                    text = activity.getString(R.string.nvda_store_search_action)
+                    contentDescription = text
+                    isFocusable = true
+                    setOnClickListener { applySearch() }
+                },
+                wrap(),
+            )
+        }
+        root.addView(searchRow, wrap())
 
         statusView = TextView(activity).apply {
             textSize = 18f
@@ -156,15 +194,6 @@ class AddonStoreScreen(private val activity: AppCompatActivity) {
             contentHost.addView(listScroll, fill())
             contentHost.addView(detailsScroll, fill())
         }
-
-        root.addView(
-            Button(activity).apply {
-                text = activity.getString(R.string.nvda_store_close)
-                contentDescription = text
-                setOnClickListener { activity.finish() }
-            },
-            wrap(),
-        )
 
         renderTabs()
         renderList()
