@@ -169,13 +169,11 @@ class ReaderService : AccessibilityService() {
     private fun playEarcon(resId: Int, name: String): MediaPlayer? {
         var player: MediaPlayer? = null
         try {
-            player = MediaPlayer.create(this, resId)
-            player.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            player = MediaPlayer.create(this, resId, attributes, 0)
             player.setOnCompletionListener { done ->
                 try {
                     done.release()
@@ -1535,8 +1533,10 @@ class ReaderService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        if (!isReaderEnabled()) playExitSound("destroyed")
-        stopStartSound()
+        if (!isReaderEnabled()) {
+            playExitSound("destroyed")
+            stopStartSound()
+        }
         SoundScheme.release()
         eventQueue?.shutdown()
         eventQueue = null
